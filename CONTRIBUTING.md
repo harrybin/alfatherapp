@@ -87,7 +87,8 @@ AI coding agents and reviewers follow `.github/copilot-instructions.md` and the 
 - `launcher/AssistantIntents.kt`: strict public assistant deep-link parsing; `shortcuts.xml` declares phone
   App Actions and feature inventory. Phone and car fulfillment use the default profile, wait for sign-in/unlock
   and bind queued requests to their original dashboard. External tasks must remain an explicitly confirmed
-  draft, never an automatic send or local slash command. Keep the existing widget/tile shortcut semantics.
+  draft, never an automatic send or local slash command; external voice requests require confirmation before the
+  microphone starts. Keep the existing widget/tile shortcut semantics.
   Car sessions consume initial/subsequent intents and connected phone requests. Do not advertise unsupported
   messaging BIIs as car POI actions; Google currently supports only parking/charging car App Actions.
 - The host plugin's protocol keeps its upstream names (`/api/plugins/conduit_push/*`, `conduit_*` payload keys,
