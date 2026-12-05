@@ -8,10 +8,11 @@ AI coding agents and reviewers follow `.github/copilot-instructions.md` and the 
 - Run all Android Gradle builds, tests, lint, and SDK checks in the included `.devcontainer` (JDK 21, Android SDK 37), not on the host.
 - `./gradlew testDebugUnitTest :app:assembleRelease :wear:assembleRelease`. `build.ps1` does the same with the SDK
   and Gradle home kept in `.tools/` (gitignored) and copies the APK to `AllFather.apk`.
-- Phone and watch apps share the applicationId (`harrybin.allfather`) and must share the signing key. Builds from
-  before the switch used `app.allfather` and install as a separate app; uninstall that one manually.
+- Phone and watch apps share an application ID and must share the signing key. The default is `app.allfather`;
+  use `-PapplicationId=harrybin.allfather` for this fork's builds. Different IDs install as separate apps and do not
+  share app data; do not uninstall an existing app without first considering its data.
 - R8 keeps line numbers; every release build gzips its mapping into `.tools/mappings/<app|wear>-<versionCode>-<map id>.txt.gz`.
-- Install with `adb install -r …` and then `adb shell cmd package compile -m speed harrybin.allfather`: a plain install
+- Install with `adb install -r …` and then `adb shell cmd package compile -m speed <application-id>`: a plain install
   leaves the app interpreted until the phone's idle dexopt job, and it feels laggy.
 - Baseline Profile: the `:baselineprofile` module (`nonMinifiedRelease` build type) regenerates
   `app/src/main/baseline-prof.txt` on an unlocked, idle phone. Don't run `connectedAndroidTest`: it uninstalls the
@@ -23,7 +24,7 @@ AI coding agents and reviewers follow `.github/copilot-instructions.md` and the 
   `application = HermesApp::class`.
 - Strings: English in `res/values/strings_*.xml`, Spanish in `res/values-es/`. Outside Compose use `tr(...)` /
   `trPlural(...)` (`HermesApp.kt`). Text sent to the model stays English in code.
-- Background work uses JobScheduler (no WorkManager): `adb shell cmd jobscheduler run -f harrybin.allfather 7101`
+- Background work uses JobScheduler (no WorkManager): `adb shell cmd jobscheduler run -f <application-id> 7101`
   (hourly) / 7102 (calendar trigger).
 - Libraries ship no sources jar: read overloads from the compiler error, or unzip the aar from the Gradle cache.
 
@@ -63,6 +64,8 @@ AI coding agents and reviewers follow `.github/copilot-instructions.md` and the 
     `UPLOAD_KEY_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON` (Play Console service account with release permissions for
     `harrybin.allfather`), optional `GOOGLE_SERVICES_JSON` (enables FCM). Prefer environment secrets for the Play key.
   - Environments: `play-internal`, and `play-production` with required reviewers and "Prevent self-review".
+  - Repository variable `APPLICATION_ID=harrybin.allfather` selects the app ID for CI, release builds, Firebase client
+    selection, and Play publishing. When unset, builds and publishing use `app.allfather`.
   - Variables (optional): `PLAY_INTERNAL_TEST_URL` (tester opt-in link), `PLAY_PUBLISH_WEAR=false` until the Wear OS
     form factor is enabled in Play Console.
   - Play requires the first bundle to be uploaded manually in Play Console; until the app passes its first review,

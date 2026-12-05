@@ -1,15 +1,17 @@
 import java.util.Properties
 import java.util.zip.GZIPOutputStream
 
+val appId = providers.gradleProperty("applicationId").getOrElse("app.allfather")
+
 // Firebase options read from google-services.json (the user's own project) instead of the Google Services
 // Gradle plugin; without the file FCM stays off and the app still builds.
 val firebase: Map<String, String> = file("google-services.json").takeIf { it.exists() }?.let { f ->
     @Suppress("UNCHECKED_CAST")
     val json = groovy.json.JsonSlurper().parse(f) as Map<String, Any?>
     val project = json["project_info"] as Map<String, Any?>
-    val client = (json["client"] as List<Map<String, Any?>>).first {
-        ((it["client_info"] as Map<String, Any?>)["android_client_info"] as Map<String, Any?>)["package_name"] == "app.allfather"
-    }
+    val client = (json["client"] as List<Map<String, Any?>>).firstOrNull {
+        ((it["client_info"] as Map<String, Any?>)["android_client_info"] as Map<String, Any?>)["package_name"] == appId
+    } ?: error("No Firebase client configured for application ID $appId")
     mapOf(
         "FCM_APP_ID" to (client["client_info"] as Map<String, Any?>)["mobilesdk_app_id"].toString(),
         "FCM_API_KEY" to ((client["api_key"] as List<Map<String, Any?>>).first()["current_key"]).toString(),
@@ -35,11 +37,12 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "app.allfather"
+        applicationId = appId
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.2.0"
+        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(4)
+        versionName = providers.gradleProperty("versionName").getOrElse("1.2.0")
+        resValue("string", "shortcut_target_package", appId)
         listOf("FCM_APP_ID", "FCM_API_KEY", "FCM_PROJECT_ID", "FCM_SENDER_ID").forEach { buildConfigField("String", it, "\"${firebase[it].orEmpty()}\"") }
     }
 
@@ -70,7 +73,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true; buildConfig = true }
+    buildFeatures { compose = true; buildConfig = true; resValues = true }
     // Robolectric downloads its Android jars into a Maven folder: keep it in .tools with the rest of the tooling.
     testOptions.unitTests.isIncludeAndroidResources = true
     testOptions.unitTests.all { it.systemProperty("maven.repo.local", rootProject.file(".tools/robolectric-m2").path) }

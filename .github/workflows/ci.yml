@@ -27,8 +27,11 @@ jobs:
       # No signing secrets here: release builds fall back to the debug key.
       - name: Release builds, then unit tests (Dev Container)
         uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        env:
+          ORG_GRADLE_PROJECT_applicationId: ${{ vars.APPLICATION_ID || 'app.allfather' }}
         with:
           push: never
+          env: ORG_GRADLE_PROJECT_applicationId
           runCmd: ./gradlew --no-daemon :app:assembleRelease :wear:assembleRelease && ./gradlew --no-daemon testDebugUnitTest
 
       - name: Upload test reports

@@ -31,6 +31,7 @@ flowchart LR
 | Secret (optional) | `GOOGLE_SERVICES_JSON` | Firebase config with a client for `harrybin.allfather` (enables FCM) |
 | Environment | `play-internal` | Internal-test deployment, no protection rules |
 | Environment | `play-production` | Production deployment, required reviewer, `main` only |
+| Variable | `APPLICATION_ID` | Set to `harrybin.allfather` for this fork; defaults to `app.allfather` when unset |
 | Variable (optional) | `PLAY_INTERNAL_TEST_URL` | Tester opt-in link shown in the GitHub release |
 | Variable (optional) | `PLAY_PUBLISH_WEAR` | Set to `false` to skip the Wear OS tracks |
 
@@ -78,8 +79,12 @@ gh api -X PUT "repos/$repo/environments/play-internal" --silent
    deployment_branch_policy = @{ protected_branches = $false; custom_branch_policies = $true } } |
   ConvertTo-Json -Depth 5 | gh api -X PUT "repos/$repo/environments/play-production" --input - --silent
 gh api -X POST "repos/$repo/environments/play-production/deployment-branch-policies" -f name=main -f type=branch --silent
+gh variable set APPLICATION_ID -R $repo -b 'harrybin.allfather'
 gh variable set PLAY_INTERNAL_TEST_URL -R $repo -b 'https://play.google.com/apps/internaltest/<id>'
 ```
+
+The same variable controls the phone and Wear build IDs, Firebase client selection, and Play package. For local
+builds, pass `-PapplicationId=harrybin.allfather`; without it, the default is `app.allfather`.
 
 With a single maintainer, keep `prevent_self_review` at `false`; otherwise nobody can approve a production release.
 With several maintainers, add them as reviewers and enable it.
