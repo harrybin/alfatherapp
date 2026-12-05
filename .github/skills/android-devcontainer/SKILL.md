@@ -20,6 +20,8 @@ Use this skill before running any Android Gradle build, test, lint, or SDK valid
 3. For a requested build, run the relevant Gradle task in that same container, for example `./gradlew :app:assembleRelease`.
 4. Report the exact commands and their results.
 
+When invoking Gradle through `devcontainer exec`, put the full Gradle command, including any `-P...` options, inside a shell command such as `sh -lc './gradlew :app:assembleDebug -PapplicationId=harrybin.allfather'`. Passing Gradle options as direct `devcontainer exec` arguments can cause the Dev Containers CLI to parse or alter them before Gradle receives them. From Windows PowerShell, the repository helper does this safely: `.\scripts\devcontainer-gradle.ps1 -GradleArgs @(':app:assembleDebug','-PapplicationId=harrybin.allfather')`. The matching Dev Container must already be running.
+
 ## Updating an installed app
 
 - Check the installed app's public signing certificate against the built APK before installation. Use SDK

@@ -1,6 +1,6 @@
 export const defaults = {
-    display: "480p",
-    dpi: 160,
+    display: "720p",
+    dpi: 200,
     normalizeDpi: false,
     input: "touch",
     instrumentCluster: false,
