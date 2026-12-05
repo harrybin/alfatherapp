@@ -18,11 +18,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "app.allfather"
+        applicationId = providers.gradleProperty("applicationId").getOrElse("app.allfather")
         minSdk = 30
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = providers.gradleProperty("wearVersionCode").map(String::toInt).getOrElse(3)
+        versionName = providers.gradleProperty("versionName").getOrElse("1.2.0")
     }
 
     signingConfigs {

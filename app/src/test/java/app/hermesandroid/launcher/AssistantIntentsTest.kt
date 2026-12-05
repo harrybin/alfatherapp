@@ -118,6 +118,7 @@ class AssistantIntentsTest {
         val parents = mutableListOf<String>()
         val capabilities = mutableSetOf<String>()
         var templates = 0
+        var targetPackages = 0
         resources.getXml(R.xml.shortcuts).use { xml ->
             while (xml.eventType != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
                 if (xml.eventType == org.xmlpull.v1.XmlPullParser.START_TAG) {
@@ -125,7 +126,10 @@ class AssistantIntentsTest {
                     when (xml.name) {
                         "capability" -> capabilities += xml.getAttributeValue(ns, "name")
                         "intent" -> xml.getAttributeValue(ns, "targetPackage")?.let {
-                            assertEquals(RuntimeEnvironment.getApplication().packageName, it)
+                            val resourceId = xml.getAttributeResourceValue(ns, "targetPackage", 0)
+                            val targetPackage = if (resourceId != 0) resources.getString(resourceId) else it
+                            assertEquals(RuntimeEnvironment.getApplication().packageName, targetPackage)
+                            targetPackages++
                         }
                         "parameter" -> assertEquals("intent", parents.last())
                         "url-template" -> {
@@ -148,5 +152,6 @@ class AssistantIntentsTest {
         }
         assertEquals(setOf("actions.intent.OPEN_APP_FEATURE", "actions.intent.CREATE_MESSAGE"), capabilities)
         assertEquals(2, templates)
+        assertEquals(4, targetPackages)
     }
 }
