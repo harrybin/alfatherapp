@@ -8,3 +8,5 @@
 *.jar binary
 # Bundled KaTeX and Mermaid: third-party, keep them out of the language stats
 app/src/main/assets/web/** linguist-vendored
+
+.github/workflows/*.lock.yml linguist-generated=true

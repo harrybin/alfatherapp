@@ -28,6 +28,21 @@ AI coding agents and reviewers follow `.github/copilot-instructions.md` and the 
 - Libraries ship no sources jar: read overloads from the compiler error, or unzip the aar from the Gradle cache.
 
 ## CI and releases
+- `.github/skills/upstream-parity/SKILL.md` describes repeatable comparisons with the upstream iOS client. The
+  `upstream-parity` agentic workflow runs on Mondays at 05:23 UTC and can also be started manually. It reads
+  upstream changes since 2026-12-01 and checks Android code, tests, and existing open and closed issues and PRs
+  before requesting up to five issues per run. It reports incomplete coverage rather than treating an incomplete
+  scan as a complete one; maintainers can review explicit older or missed commit ranges with the skill.
+  The full history since that baseline is rescanned, so growing history or the five-issue limit can leave work
+  unreviewed; inspect run reports and use explicit ranges to catch up. Semantic deduplication is best-effort, not
+  an atomic guarantee against issues filed concurrently by other users.
+- Agentic workflows in this personal repository require an Actions secret `COPILOT_GITHUB_TOKEN` containing a
+  fine-grained personal access token with the **Copilot Requests** permission and an eligible Copilot account.
+  The workflow's separate GitHub Actions token reads the repositories and creates issues via safe outputs. Add the
+  secret in repository Settings > Secrets and variables > Actions; never commit or paste the token. After changing
+  `.github/workflows/upstream-parity.md`, recompile its lock file using `gh aw compile upstream-parity` with
+  `github/gh-aw` CLI version v1.2.2, and review both files. The schedule runs only from the default branch after merge;
+  check the first manual run and its report before relying on scheduled results.
 - `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests: `scripts/check_strings.py`, then both
   release builds followed by unit tests inside the Dev Container (`devcontainers/ci`), unsigned by any secret.
 - `.github/workflows/release.yml` (Actions → Release → Run workflow, `main` only) ships one artifact through Google Play:
