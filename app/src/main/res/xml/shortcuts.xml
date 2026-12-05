@@ -22,7 +22,7 @@
     </shortcut>
     <shortcut android:shortcutId="send_task" android:enabled="true" android:icon="@drawable/ic_shortcut_chat"
         android:shortcutShortLabel="@string/assistant_task_shortcut">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.allfather"
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="harrybin.allfather"
             android:targetClass="app.hermesandroid.MainActivity" android:data="allfather://assistant/task" />
         <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
             <parameter-binding android:key="feature" android:value="@array/assistant_task_synonyms" />
@@ -33,7 +33,7 @@
             <url-template android:value="allfather://assistant/feature{?feature}" />
             <parameter android:name="feature" android:key="feature" android:required="true" />
         </intent>
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.allfather"
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="harrybin.allfather"
             android:targetClass="app.hermesandroid.MainActivity" android:data="allfather://assistant/conversation" />
     </capability>
     <capability android:name="actions.intent.CREATE_MESSAGE">

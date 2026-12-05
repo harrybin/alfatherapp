@@ -124,6 +124,9 @@ class AssistantIntentsTest {
                     val ns = "http://schemas.android.com/apk/res/android"
                     when (xml.name) {
                         "capability" -> capabilities += xml.getAttributeValue(ns, "name")
+                        "intent" -> xml.getAttributeValue(ns, "targetPackage")?.let {
+                            assertEquals(RuntimeEnvironment.getApplication().packageName, it)
+                        }
                         "parameter" -> assertEquals("intent", parents.last())
                         "url-template" -> {
                             assertEquals("intent", parents.last())
