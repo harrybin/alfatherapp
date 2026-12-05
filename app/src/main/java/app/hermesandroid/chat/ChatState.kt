@@ -136,6 +136,8 @@ class ChatState(val graph: AppGraph, private val context: Context) {
 
     // Composer
     var draft by mutableStateOf("")
+    /** Text handed over by an assistant is a prompt, not a local slash command. */
+    var literalDraft by mutableStateOf(false)
     /** The next message goes with [COUNCIL_RULES]: the agent asks its helper bots before answering (that one message). */
     var council by mutableStateOf(false)
     val attachments = mutableStateListOf<Attachment>()
@@ -152,7 +154,8 @@ class ChatState(val graph: AppGraph, private val context: Context) {
     private var current = -1 // index of the assistant message receiving deltas
     private var turnHadText = false
     private var nextKey = 0L
-    private val drafts = mutableMapOf<String, String>()
+    private data class Draft(val text: String, val literal: Boolean)
+    private val drafts = mutableMapOf<String, Draft>()
 
     /** Profile this chat lives in: a Bot Chat belongs to its bot's profile, everything else to the active one. */
     var chatProfile by mutableStateOf<String?>(null)
@@ -192,7 +195,8 @@ class ChatState(val graph: AppGraph, private val context: Context) {
         graph.page = null // the chat is the home screen: whatever page was over it goes
         storedId = stored
         this.title = title
-        draft = drafts[stored].orEmpty()
+        draft = drafts[stored]?.text.orEmpty()
+        literalDraft = drafts[stored]?.literal ?: false
         graph.chats.markSeen(stored)
         graph.scope.launch {
             // Saved chats open at once (read-only until the server answers); the file is read off the main thread.
@@ -258,7 +262,7 @@ class ChatState(val graph: AppGraph, private val context: Context) {
 
     fun close() {
         // Leaving a chat: what came in while it was on screen was read.
-        storedId?.let { id -> if (draft.isNotBlank()) drafts[id] = draft else drafts.remove(id); writeCache(id); graph.chats.markSeen(id) }
+        storedId?.let { id -> if (draft.isNotBlank()) drafts[id] = Draft(draft, literalDraft) else drafts.remove(id); writeCache(id); graph.chats.markSeen(id) }
         opened++
         asked = false
         chatProfile = null
@@ -279,6 +283,7 @@ class ChatState(val graph: AppGraph, private val context: Context) {
         contextPercent = null
         statusText = null
         pendingSend = null
+        literalDraft = false
         takeoverOffered = false
         hasOlder = false
         historyOffset = 0
@@ -412,12 +417,14 @@ class ChatState(val graph: AppGraph, private val context: Context) {
         val text = draft.trim()
         if (text.isEmpty() && attachments.isEmpty()) return
         if (workerChat) { addSystem(tr(R.string.chatstate_worker_no_messages, agentName)); return }
+        val literal = literalDraft
+        literalDraft = false
         draft = ""
         asked = true
         // Fresh phone context for the turn about to start (spaced 30 s).
         graph.phone.sync("message")
         graph.location.onMessage()
-        if (text.startsWith("/") && attachments.isEmpty()) {
+        if (!literal && text.startsWith("/") && attachments.isEmpty()) {
             graph.scope.launch { runSlash(text) }
             return
         }
@@ -433,7 +440,7 @@ class ChatState(val graph: AppGraph, private val context: Context) {
     }
 
     fun cancelPendingSend() {
-        pendingSend?.let { draft = it }
+        pendingSend?.let { draft = it; literalDraft = true }
         pendingSend = null
     }
 
