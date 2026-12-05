@@ -42,7 +42,7 @@
 | **Sharing** | Opt-in and end-to-end encrypted: calendar, phone state, location, Health Connect. |
 | **Wear OS** | Ask by voice and hear the answer; tile and complication. |
 | **Android Auto** | Send messages, read genuine Hermes answers, start a voice dialogue and view active background actions. Full answers are available while parked. |
-| **Everywhere** | Share target, launcher shortcuts, home-screen widget, Quick Settings tile. English and Spanish UI. |
+| **Everywhere** | Share target, launcher shortcuts, home-screen widget, Quick Settings tile. English and Spanish UI; partial German translation with English fallback. |
 
 ## Install
 Download `AllFather.apk` (and `AllFatherWatch.apk` for the watch) from the
@@ -68,8 +68,8 @@ The release APK has no push notifications: they need your own build with your ow
 
 ## Build
 JDK 17 or newer and the Android SDK (`ANDROID_HOME`, or `sdk.dir` in `local.properties`).
-For a ready-to-use setup, open the repository in VS Code or GitHub Codespaces and reopen it in the included Dev
-Container; it provides JDK 21 and Android SDK 37.
+For a ready-to-use setup, reopen the repository in the included Dev Container with VS Code or GitHub Codespaces; it provides JDK 21 and
+Android SDK 37.
 ```bash
 ./gradlew testDebugUnitTest :app:assembleRelease :wear:assembleRelease
 ```

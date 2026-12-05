@@ -1,4 +1,4 @@
-"""Checks English/Spanish resource parity, German resource keys/placeholders, duplicate keys, and code references.
+"""Checks English/Spanish parity, German resource keys/placeholders, duplicate keys, and code references.
 Run from the repo root: python scripts/check_strings.py"""
 import pathlib
 import re
