@@ -24,6 +24,7 @@ RUN rm -f /etc/apt/sources.list.d/yarn.list \
     && sdkmanager --sdk_root="${ANDROID_SDK_ROOT}" --channel=3 \
         "platform-tools" \
         "platforms;android-37.0" \
+        "build-tools;36.0.0" \
         "build-tools;37.0.0" \
     && chown -R vscode:vscode "${ANDROID_SDK_ROOT}"
 
