@@ -1,7 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { configFor, normalizeSettings } from "./settings.mjs";
 import { sendCommand } from "./simulator.mjs";
+
+test("canvas defaults match the configuration used when no settings are provided", async () => {
+    const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
+    const settings = normalizeSettings();
+    for (const [id, value] of [["display", settings.display], ["dpi", String(settings.dpi)]]) {
+        const select = html.match(new RegExp(`<select id="${id}">([\\s\\S]*?)</select>`))?.[1];
+        assert.ok(select, `Missing ${id} selector`);
+        assert.match(select, new RegExp(`<option value="${value}" selected>`));
+    }
+    const config = configFor();
+    assert.match(config, /resolution = 1280x720\n/);
+    assert.match(config, /dpi = 200\n/);
+    assert.match(configFor({ display: "480p", dpi: 160 }), /resolution = 800x480[\s\S]*dpi = 160\n/);
+});
 
 test("wide preset uses the supported 720p stream and cropped margins", () => {
     const config = configFor({ display: "wide", dpi: 200, input: "rotary", instrumentCluster: true });

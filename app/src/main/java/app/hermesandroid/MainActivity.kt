@@ -76,6 +76,9 @@ import app.hermesandroid.launcher.AssistantIntentResult
 import app.hermesandroid.launcher.parseAssistantIntent
 import app.hermesandroid.launcher.acceptAssistantIntent
 
+internal fun shouldLockAfterBackground(biometricLock: Boolean, stoppedAt: Long, now: Long): Boolean =
+    biometricLock && stoppedAt > 0 && now - stoppedAt > 5 * 60_000
+
 // FragmentActivity: BiometricPrompt needs one.
 class MainActivity : FragmentActivity() {
     private var stoppedAt = 0L
@@ -148,7 +151,7 @@ class MainActivity : FragmentActivity() {
         graph.location.onAppOpen()
         graph.health.sync("foreground")
         // Lock again after five minutes away.
-        if (stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > 5 * 60_000) graph.locked = true
+        if (shouldLockAfterBackground(graph.store.biometricLock, stoppedAt, SystemClock.elapsedRealtime())) graph.locked = true
     }
 
     private fun authenticate() {
