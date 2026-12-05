@@ -14,6 +14,10 @@ import app.hermesandroid.MainActivity
 import app.hermesandroid.R
 import app.hermesandroid.tr
 import app.hermesandroid.graph
+import app.hermesandroid.auto.CAR_HIDDEN_SOURCES
+import app.hermesandroid.auto.carChatSource
+import app.hermesandroid.auto.carPreviewMatches
+import app.hermesandroid.auto.carReplies
 import app.hermesandroid.net.Store
 import app.hermesandroid.net.obj
 import app.hermesandroid.net.str
@@ -105,10 +109,50 @@ internal fun carSession(p: PushContent): String? =
 fun showPush(context: Context, p: PushContent) {
     ensureChannels(context)
     val id = (p.thread ?: p.sessionId ?: p.type).hashCode()
-    runCatching { NotificationManagerCompat.from(context).notify(id, buildPushNotification(context, p)) }
+    val generation = java.util.UUID.randomUUID().toString()
+    runCatching { NotificationManagerCompat.from(context).notify(id, buildPushNotification(context, p, generation = generation)) }
+    val session = carSession(p) ?: return
+    val graph = context.graph
+    val dashboard = graph.store.activeId
+    fun allowed() = graph.signedIn && !graph.locked &&
+        graph.store.activeId == dashboard && (p.dashboardId == dashboard || p.dashboardId == dashboardUuid(dashboard))
+    if (!allowed()) return
+    graph.scope.launch {
+        try {
+            val profile = p.profile ?: "default"
+            val cached = graph.chats.sessions.firstOrNull { it.id == session && !it.archived && (it.profile ?: graph.profile) == profile }
+            val source = cached?.source ?: run {
+                val list = graph.client.rest("GET", graph.client.withProfile(
+                    "/api/profiles/sessions?limit=100&offset=0&min_messages=1&archived=exclude&exclude_sources=$CAR_HIDDEN_SOURCES", profile)).obj()
+                (list?.get("sessions") as? JsonArray).orEmpty().mapNotNull { it.obj() }
+                    .firstOrNull { (it.str("session_id") ?: it.str("id")) == session }?.str("source")
+            }
+            if (source == null || !carChatSource(source) || !allowed()) return@launch
+            val encoded = java.net.URLEncoder.encode(session, "UTF-8")
+            val history = graph.client.rest("GET", graph.client.withProfile(
+                "/api/sessions/$encoded/messages?limit=120&offset=0&order=latest&include_compacted=true&inline_images=false", profile)).obj()
+            val reply = carReplies((history?.get("messages") as? JsonArray).orEmpty().mapNotNull { it.obj() }).lastOrNull()
+                ?: return@launch
+            // Never disclose a full reply when the push only permitted generic/hidden previews.
+            if (!carPreviewMatches(p.body, reply.text) || !allowed()) return@launch
+            val current = context.getSystemService(NotificationManager::class.java).activeNotifications
+                .any { it.id == id && it.notification.extras.getString(EXTRA_GENERATION) == generation }
+            if (current) NotificationManagerCompat.from(context).notify(id,
+                buildPushNotification(context, p, verifiedCarBody = reply.text, generation = generation).apply {
+                    flags = flags or android.app.Notification.FLAG_ONLY_ALERT_ONCE
+                })
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("PushService", "Car reply verification failed; notification remains phone-only")
+        }
+    }
 }
 
-internal fun buildPushNotification(context: Context, p: PushContent, sent: String? = null): android.app.Notification {
+internal fun buildPushNotification(
+    context: Context, p: PushContent, sent: String? = null, verifiedCarBody: String? = null,
+    generation: String = java.util.UUID.randomUUID().toString(),
+): android.app.Notification {
     val id = (p.thread ?: p.sessionId ?: p.type).hashCode()
     val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         .putExtra(EXTRA_SESSION, p.storedSessionId ?: p.sessionId).putExtra(EXTRA_PROFILE, p.profile).putExtra(EXTRA_DASHBOARD, p.dashboardId).putExtra(EXTRA_TITLE, p.title)
@@ -117,14 +161,15 @@ internal fun buildPushNotification(context: Context, p: PushContent, sent: Strin
     val b = newNotification(context, channel)
         .setContentTitle(p.title).setContentText(p.body).setStyle(NotificationCompat.BigTextStyle().bigText(p.body))
         .setAutoCancel(true).setGroup(p.thread)
+        .setLocalOnly(verifiedCarBody == null || carSession(p) == null)
+        .addExtras(android.os.Bundle().apply { putString(EXTRA_GENERATION, generation) })
         .setContentIntent(PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         .setCategory(if (channel == CH_ATTENTION) NotificationCompat.CATEGORY_REMINDER else NotificationCompat.CATEGORY_MESSAGE)
-    carSession(p)?.let { session ->
+    carSession(p)?.takeIf { verifiedCarBody != null }?.let { session ->
         val created = System.currentTimeMillis()
-        val generation = java.util.UUID.randomUUID().toString()
         val sender = Person.Builder().setName(p.title).build()
         val self = Person.Builder().setName(context.getString(R.string.app_name)).build()
-        val style = NotificationCompat.MessagingStyle(self).addMessage(p.body, created, sender)
+        val style = NotificationCompat.MessagingStyle(self).addMessage(verifiedCarBody, created, sender)
         if (sent != null) style.addMessage(sent, System.currentTimeMillis(), null as Person?)
         b.setWhen(created).setOnlyAlertOnce(sent != null).setStyle(style)
             .addExtras(android.os.Bundle().apply { putString(EXTRA_GENERATION, generation) })
@@ -138,7 +183,7 @@ internal fun buildPushNotification(context: Context, p: PushContent, sent: Strin
                 .putExtra(EXTRA_SESSION, session).putExtra(EXTRA_PROFILE, p.profile)
                 .putExtra(EXTRA_ORIGINAL_SESSION, p.sessionId)
                 .putExtra(EXTRA_DASHBOARD, p.dashboardId).putExtra(EXTRA_GATEWAY, p.gatewayId)
-                .putExtra(EXTRA_TITLE, p.title).putExtra(EXTRA_BODY, p.body).putExtra(EXTRA_THREAD, p.thread)
+                .putExtra(EXTRA_TITLE, p.title).putExtra(EXTRA_BODY, verifiedCarBody).putExtra(EXTRA_THREAD, p.thread)
                 .putExtra(EXTRA_GENERATION, generation)
             return PendingIntent.getBroadcast(context, 0, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or if (mutable) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE)
@@ -358,5 +403,5 @@ private fun refreshCarNotification(context: Context, intent: Intent, sent: Strin
         intent.getStringExtra(EXTRA_SESSION), intent.getStringExtra(EXTRA_PROFILE),
         intent.getStringExtra(EXTRA_DASHBOARD), intent.getStringExtra(EXTRA_GATEWAY), null,
         intent.getStringExtra(EXTRA_THREAD))
-    runCatching { NotificationManagerCompat.from(context).notify(id, buildPushNotification(context, original, sent)) }
+    runCatching { NotificationManagerCompat.from(context).notify(id, buildPushNotification(context, original, sent, original.body)) }
 }

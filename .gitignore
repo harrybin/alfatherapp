@@ -9,6 +9,8 @@ local.properties
 google-services.json
 *.jks
 *.keystore
+*.p12
+*.pfx
 .env
 relay/node_modules/
 relay/data/

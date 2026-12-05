@@ -41,7 +41,7 @@
 | **Notifications** | FCM, end-to-end encrypted: replies, approvals, calls and live progress. Needs your own build with a Firebase project: the release APK has no push ([how](#push-notifications-optional)). |
 | **Sharing** | Opt-in and end-to-end encrypted: calendar, phone state, location, Health Connect. |
 | **Wear OS** | Ask by voice and hear the answer; tile and complication. |
-| **Android Auto** | Read and reply by voice to supported chat reply notifications in the car. Requires push notifications; see below. |
+| **Android Auto** | Send messages, read genuine Hermes answers, start a voice dialogue and view active background actions. Full answers are available while parked. |
 | **Everywhere** | Share target, launcher shortcuts, home-screen widget, Quick Settings tile. English and Spanish UI. |
 
 ## Install
@@ -93,15 +93,57 @@ Without this the app works, just without notifications.
 4. In the app: Settings > Notifications (the relay URL defaults to `http://<dashboard host>:8787`).
 
 ### Android Auto
-With push configured and reply notifications enabled, Android Auto can display a received chat reply and read it
-aloud; its reply action uses the car's voice input. The phone must be signed in to the notification's dashboard
-and unlocked, with a connection to Hermes. Replies are disabled when a notification doesn't identify its dashboard.
-If sending fails or the connection is interrupted, check the chat on
-the phone before retrying: a disconnected send may already have reached the host. Android Auto only shows messages
-received as notifications during the current car session. This notification integration does not provide a car
-app launcher, browsing older conversations, or starting a new chat. Approvals and Pulse keep their existing phone
-notification behavior. Test with an Android Auto head unit or the
+Open AllFather in Android Auto to browse recent conversations, send a new message, read or reply by voice, and
+view active chat subagents and voice-dialogue jobs. Only assistant answers are shown/read: system notices,
+reasoning-only blocks, tool calls/results, hidden rows and internal worker chats are excluded. **Show full answer**
+opens the complete latest answer in a parked-only template; Android Auto enforces the driving restriction.
+Message input uses the host's input UI and an explicit send confirmation.
+
+**Start dialogue** uses the phone app's existing Gemini Live configuration and Hermes job bridge, with the car
+microphone and assistant audio rather than phone-call/SCO routing. Media pauses during the dialogue; navigation
+or other transient audio focus interrupts microphone capture and dialogue playback, which resume when focus
+returns. Navigation announcements must be verified on the target head unit; routing/focus behavior varies.
+Microphone permission is requested through Android Auto. Existing phone/watch calls are not taken over, and
+disconnecting the car ends its dialogue. Phone and watch audio behavior is unchanged.
+
+The phone must be signed in and AllFather unlocked. The templated UI requires Car App API 7 or newer and does not
+require push. Google currently permits templated messaging apps only in internal/closed Play testing tracks.
+With push configured, only replies verified against visible chat history become car messaging notifications;
+unverified/generic previews stay phone-only. This does not bypass hidden push previews. Approvals and Pulse retain
+their phone notification behavior. If delivery cannot be confirmed, check the phone chat before retrying:
+a timed-out send may already have reached Hermes. Test with an Android Auto head unit or the
 [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu).
+
+### Gemini and assistant entry points
+AllFather declares phone App Actions for **Open app feature** (new chat, new conversation, send a task) and
+**Create message** (task text, with Hermes/AllFather as the only supported explicit recipient). A new conversation
+starts the existing Gemini Live dialogue in the **default profile**, not a telephone call. New chats and tasks
+also use the default profile; existing widget/tile and launcher New chat/Talk behavior remains unchanged.
+The **Send Hermes a task** launcher shortcut opens an empty task composer.
+
+The public `ACTION_VIEW` deep-link contract, shared by the phone activity and car session, is:
+
+| URI | Result |
+| --- | --- |
+| `allfather://assistant/new-chat` | New default-profile text chat/composer |
+| `allfather://assistant/conversation` | Default-profile Gemini Live voice dialogue |
+| `allfather://assistant/task?text=...&recipient=Hermes` | Review a task in a new default-profile chat, then explicitly Send |
+| `allfather://assistant/feature?feature=new_chat` | App Actions inventory routing; also accepts `talk` and `send_task` |
+
+URL-encode task text. `text` and `recipient` are optional; without text, the task composer opens.
+Task text is limited to 8,000 characters. Unknown parameters, duplicate keys, malformed escapes, control
+characters other than line breaks/tabs, ports, user information and fragments are rejected. Links do not select
+a dashboard or authenticate the caller. Requests wait for sign-in/unlock; a queued request is rejected if its
+original dashboard changed. Tasks are **never automatically sent**: review the phone composer or Auto confirmation
+and press Send. Phone task text is treated as a prompt, not a local slash command. Existing voice calls are not
+taken over. When a car session is connected, incoming phone entry points are forwarded to its UI.
+
+App Actions declaration is not proof of Gemini recognition: availability depends on Google's Assistant/Gemini
+provider, locale, App Actions preview and Play registration. Google's documented
+[car App Actions](https://developer.android.com/develop/devices/assistant/cars) currently support only parking and
+charging POI intents, **not messaging**. AllFather implements car deep-link fulfillment and phone-to-car routing,
+but does not claim that Gemini can currently invoke these messaging actions directly in Android Auto.
+Device/provider invocation and head-unit audio still require real-device verification.
 
 For development, the repository's Copilot canvas **Android Auto** can check the USB device and start or stop the
 Desktop Head Unit over ADB. Install the DHU through Android Studio, enable USB debugging and the Android Auto head
