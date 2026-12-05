@@ -77,7 +77,7 @@ class HermesCarService : CarAppService() {
     }
 }
 
-internal enum class CarPage { Home, Conversation, Background, Compose, Confirm, Full }
+internal enum class CarPage { Home, Conversation, Background, Compose, Confirm, ConfirmVoice, Full }
 
 internal fun carConversationItem(context: Context, id: String, title: String, replies: List<CarReply>, callback: ConversationCallback): ConversationItem {
     val self = Person.Builder().setName(context.getString(R.string.app_name)).setKey("self").build()
@@ -153,7 +153,7 @@ internal class HermesCarScreen(
         newChat = true
         when (val request = pending.request) {
             AssistantRequest.NewChat -> compose(true)
-            AssistantRequest.Conversation -> state.startDialog()
+            AssistantRequest.Conversation -> go(CarPage.ConfirmVoice)
             is AssistantRequest.Task -> {
                 draft = request.text
                 go(if (draft.isBlank()) CarPage.Compose else CarPage.Confirm)
@@ -186,6 +186,10 @@ internal class HermesCarScreen(
                         }
                     })
                 }.build()
+            CarPage.ConfirmVoice -> MessageTemplate.Builder(text(R.string.assistant_confirm_voice_message))
+                .setHeader(header(text(R.string.assistant_confirm_voice_title)))
+                .addAction(button(R.string.assistant_confirm_voice_action) { state.startDialog() })
+                .build()
             CarPage.Full -> carFullAnswer(state.selected?.title ?: text(R.string.car_title),
                 state.replies.lastOrNull()?.text ?: text(R.string.car_no_reply))
         }

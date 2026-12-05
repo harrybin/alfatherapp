@@ -117,8 +117,9 @@ a timed-out send may already have reached Hermes. Test with an Android Auto head
 ### Gemini and assistant entry points
 AllFather declares phone App Actions for **Open app feature** (new chat, new conversation, send a task) and
 **Create message** (task text, with Hermes/AllFather as the only supported explicit recipient). A new conversation
-starts the existing Gemini Live dialogue in the **default profile**, not a telephone call. New chats and tasks
-also use the default profile; existing widget/tile and launcher New chat/Talk behavior remains unchanged.
+asks for an in-app confirmation before starting the existing Gemini Live dialogue in the **default profile**, not
+a telephone call. New chats and tasks also use the default profile; existing widget/tile and launcher New chat/Talk
+behavior remains unchanged.
 The **Send Hermes a task** launcher shortcut opens an empty task composer.
 
 The public `ACTION_VIEW` deep-link contract, shared by the phone activity and car session, is:
@@ -126,7 +127,7 @@ The public `ACTION_VIEW` deep-link contract, shared by the phone activity and ca
 | URI | Result |
 | --- | --- |
 | `allfather://assistant/new-chat` | New default-profile text chat/composer |
-| `allfather://assistant/conversation` | Default-profile Gemini Live voice dialogue |
+| `allfather://assistant/conversation` | Confirm, then start a default-profile Gemini Live voice dialogue |
 | `allfather://assistant/task?text=...&recipient=Hermes` | Review a task in a new default-profile chat, then explicitly Send |
 | `allfather://assistant/feature?feature=new_chat` | App Actions inventory routing; also accepts `talk` and `send_task` |
 
@@ -134,9 +135,10 @@ URL-encode task text. `text` and `recipient` are optional; without text, the tas
 Task text is limited to 8,000 characters. Unknown parameters, duplicate keys, malformed escapes, control
 characters other than line breaks/tabs, ports, user information and fragments are rejected. Links do not select
 a dashboard or authenticate the caller. Requests wait for sign-in/unlock; a queued request is rejected if its
-original dashboard changed. Tasks are **never automatically sent**: review the phone composer or Auto confirmation
-and press Send. Phone task text is treated as a prompt, not a local slash command. Existing voice calls are not
-taken over. When a car session is connected, incoming phone entry points are forwarded to its UI.
+original dashboard changed. External voice requests require explicit confirmation before the microphone starts.
+Tasks are **never automatically sent**: review the phone composer or Auto confirmation and press Send. Phone task
+text is treated as a prompt, not a local slash command. Existing voice calls are not taken over. When a car session
+is connected, incoming phone entry points are forwarded to its UI.
 
 App Actions declaration is not proof of Gemini recognition: availability depends on Google's Assistant/Gemini
 provider, locale, App Actions preview and Play registration. Google's documented
