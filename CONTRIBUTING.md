@@ -47,7 +47,9 @@ AI coding agents and reviewers follow `.github/copilot-instructions.md` and the 
   check the first manual run and its report before relying on scheduled results.
 - `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests: `scripts/check_strings.py`, then both
   release builds followed by unit tests inside the Dev Container (`devcontainers/ci`), unsigned by any secret.
-- `.github/workflows/release.yml` (Actions → Release → Run workflow, `main` only) ships one artifact through Google Play:
+- `.github/workflows/release.yml` (Actions → Release → Run workflow) ships one artifact through Google Play.
+  Normal releases run from `main`; select `test_only` to publish a feature branch to internal testing without
+  scheduling production. Version tags are shared across both modes.
   1. `scripts/next_version.py` bumps the latest `vX.Y.Z` tag (patch, minor or major) and reserves the new tag.
      Version codes are `major*1000000 + minor*10000 + patch*100` (phone) and that `+1` (watch), passed to Gradle as
      `-PversionName`, `-PversionCode` and `-PwearVersionCode`; the defaults in `build.gradle.kts` are for local builds.
@@ -56,7 +58,7 @@ AI coding agents and reviewers follow `.github/copilot-instructions.md` and the 
      (`scripts/play_publish.py upload`) sends the bundles and R8 mappings to the
      `internal` and `wear:internal` tracks, then a GitHub pre-release for the tag gets the bundles, mappings, checksums
      and a deployment table linking the test deployment.
-  4. `play-production` environment (required reviewers): once tests and the test deployment succeed and a reviewer
+  4. For non-test-only `main` runs, `play-production` environment (required reviewers): once tests and the test deployment succeed and a reviewer
      approves, `play_publish.py promote` assigns the same
      version codes to `production` and `wear:production`; the GitHub release becomes the latest release and its table
      links the production deployment.

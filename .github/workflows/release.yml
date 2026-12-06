@@ -17,6 +17,10 @@ on:
         type: choice
         options: [completed, draft]
         default: completed
+      test_only:
+        description: Publish only to internal testing, including from a feature branch
+        type: boolean
+        default: false
       release_notes:
         description: Optional "What's new" text for Play (max 500 characters)
         type: string
@@ -36,7 +40,7 @@ env:
 
 jobs:
   version:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || inputs.test_only
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -206,19 +210,26 @@ jobs:
           CODE: ${{ needs.version.outputs.version_code }}
           WEAR_CODE: ${{ needs.version.outputs.wear_version_code }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TEST_ONLY: ${{ inputs.test_only }}
         run: |
+          if [ "$TEST_ONLY" = "true" ]; then
+            production="Not scheduled (test-only run)"
+          else
+            production="⏳ Awaiting approval in [workflow run]($RUN_URL)"
+          fi
           cat > notes.md <<EOF
           ## Deployments
 
           | Channel | Status | Version codes |
           | --- | --- | --- |
           | Test (Google Play internal testing) | ✅ [Deployed]($TEST_URL) $(date -u +%Y-%m-%d) via [workflow run]($RUN_URL) | phone $CODE, watch $WEAR_CODE |
-          | Release (Google Play production) | ⏳ Awaiting approval in [workflow run]($RUN_URL) | same artifact |
+          | Release (Google Play production) | $production | same artifact |
           EOF
           gh release create "$TAG" dist/* --verify-tag --prerelease --title "AllFather $VERSION" \
             --notes-file notes.md --generate-notes
 
   deploy-production:
+    if: github.ref == 'refs/heads/main' && !inputs.test_only
     needs: [version, test, deploy-test]
     runs-on: ubuntu-latest
     permissions:
