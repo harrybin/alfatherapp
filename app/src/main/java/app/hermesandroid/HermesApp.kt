@@ -183,7 +183,7 @@ class AppGraph(private val context: Context) {
     fun talkWhenReady(show: Boolean = true, guard: (() -> Boolean)? = null, onProblem: (String) -> Unit) {
         if (!signedIn) return onProblem(tr(R.string.hermesapp_sign_in_first))
         if (guard != null && !guard()) return onProblem(tr(R.string.assistant_dashboard_changed))
-        if (guard != null && liveCall.active) return onProblem(tr(R.string.car_dialog_busy))
+        if (guard != null && liveCall.active) return onProblem(tr(R.string.assistant_voice_busy))
         if (liveCall.active) { if (show) showCall = true; return }
         scope.launch {
             if (!live.available) {
@@ -191,7 +191,7 @@ class AppGraph(private val context: Context) {
                 runCatching { live.refresh() }
             }
             if (guard != null && !guard()) onProblem(tr(R.string.assistant_dashboard_changed))
-            else if (guard != null && liveCall.active) onProblem(tr(R.string.car_dialog_busy))
+            else if (guard != null && liveCall.active) onProblem(tr(R.string.assistant_voice_busy))
             else startVoice(show)?.let(onProblem)
         }
     }

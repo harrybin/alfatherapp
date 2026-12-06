@@ -145,6 +145,34 @@ class AssistantIntentsTest {
         assertEquals("/help with this task", chat.pendingSend)
     }
 
+    @Test fun cancelingAnOrdinaryPendingMessageDoesNotMakeTheDraftLiteral() {
+        val graph = RuntimeEnvironment.getApplication().graph
+        graph.scope.cancel()
+        val chat = graph.chat
+        chat.close()
+        chat.draft = "ordinary message"
+        chat.send()
+        assertEquals("ordinary message", chat.pendingSend)
+        chat.cancelPendingSend()
+        assertEquals("ordinary message", chat.draft)
+        assertFalse(chat.literalDraft)
+    }
+
+    @Test fun cancelingAnAssistantTaskPreservesLiteralSemanticsWhenEdited() {
+        val graph = RuntimeEnvironment.getApplication().graph
+        graph.scope.cancel()
+        val chat = graph.chat
+        chat.close()
+        chat.draft = "assistant task"
+        chat.literalDraft = true
+        chat.send()
+        chat.cancelPendingSend()
+        assertTrue(chat.literalDraft)
+        chat.draft = "/help with this task"
+        chat.send()
+        assertEquals("/help with this task", chat.pendingSend)
+    }
+
     @Test fun compiledAppActionsUseValidInventoryAndDeepLinkParameterNesting() {
         val resources = RuntimeEnvironment.getApplication().resources
         val parents = mutableListOf<String>()

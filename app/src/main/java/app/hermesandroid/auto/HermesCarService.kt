@@ -77,13 +77,16 @@ class HermesCarService : CarAppService() {
     }
 }
 
+internal fun carReplyText(context: Context, reply: CarReply): String =
+    if (reply.truncated) listOf(reply.text, context.getString(R.string.car_reply_truncated)).filter { it.isNotEmpty() }.joinToString("\n\n")
+    else reply.text
 internal enum class CarPage { Home, Conversation, Background, Compose, Confirm, ConfirmVoice, Full }
 
 internal fun carConversationItem(context: Context, id: String, title: String, replies: List<CarReply>, callback: ConversationCallback): ConversationItem {
     val self = Person.Builder().setName(context.getString(R.string.app_name)).setKey("self").build()
     val hermes = Person.Builder().setName(context.getString(R.string.car_title)).setKey("hermes").build()
     val messages = replies.takeLast(5).map { reply ->
-        CarMessage.Builder().setSender(hermes).setBody(CarText.create(reply.text)).setReceivedTimeEpochMillis(reply.time)
+        CarMessage.Builder().setSender(hermes).setBody(CarText.create(carReplyText(context, reply))).setReceivedTimeEpochMillis(reply.time)
             .setRead(false).build()
     }
     return ConversationItem.Builder(id, CarText.create(title), self, messages, callback).build()
@@ -191,7 +194,7 @@ internal class HermesCarScreen(
                 .addAction(button(R.string.assistant_confirm_voice_action) { state.startDialog() })
                 .build()
             CarPage.Full -> carFullAnswer(state.selected?.title ?: text(R.string.car_title),
-                state.replies.lastOrNull()?.text ?: text(R.string.car_no_reply))
+                state.replies.lastOrNull()?.let { carReplyText(carContext, it) } ?: text(R.string.car_no_reply))
         }
     }
 

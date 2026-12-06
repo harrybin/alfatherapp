@@ -15,6 +15,7 @@
     <string name="car_working">Hermes is working</string>
     <string name="car_full_reply">Show full answer</string>
     <string name="car_full_reply_hint">Full text is available while parked.</string>
+    <string name="car_reply_truncated">This answer is too long for the car. Open the full answer on your phone.</string>
     <string name="car_message_hint">Message Hermes</string>
     <string name="car_confirm_send">Send this message to Hermes?</string>
     <string name="car_sending">Sending message</string>
@@ -25,4 +26,5 @@
     <string name="car_audio_focus">Audio is unavailable. Try again after the other audio finishes.</string>
     <string name="car_mic_closed">The car microphone was closed.</string>
     <string name="car_audio_failed">Dialogue audio stopped: %1$s</string>
+    <string name="car_audio_too_large">Audio data is too large or the playback buffer is full. Restart the dialogue.</string>
 </resources>

@@ -66,6 +66,16 @@ The release APK has no push notifications: they need your own build with your ow
   then restart the dashboard. The app can update it later from Settings.
 - Android 10 (API 29) or newer. Wear OS watch optional.
 
+## Assistant and Gemini entry points
+On supported devices, App Actions can open a new chat, request a Gemini Live conversation, or prepare a task in the
+default profile. External voice requests require in-app confirmation before the microphone starts. The Send task
+shortcut opens the same composer. Requests wait for sign-in and unlock; task text is an editable draft and is sent
+only after you confirm Send. Availability depends on the Assistant or Gemini provider, locale, and Play registration.
+
+The public `allfather://assistant/` links accept `new-chat`, `conversation`, or `task?text=...&recipient=Hermes`.
+Task text is limited to 8,000 characters; invalid parameters are rejected. Links cannot select a dashboard or
+authenticate the caller.
+
 ## Build
 JDK 17 or newer and the Android SDK (`ANDROID_HOME`, or `sdk.dir` in `local.properties`).
 For a ready-to-use setup, reopen the repository in the included Dev Container with VS Code or GitHub Codespaces; it provides JDK 21 and
@@ -96,7 +106,8 @@ Without this the app works, just without notifications.
 Open AllFather in Android Auto to browse recent conversations, send a new message, read or reply by voice, and
 view active chat subagents and voice-dialogue jobs. Only assistant answers are shown/read: system notices,
 reasoning-only blocks, tool calls/results, hidden rows and internal worker chats are excluded. **Show full answer**
-opens the complete latest answer in a parked-only template; Android Auto enforces the driving restriction.
+opens the latest answer in a parked-only template; answers over 32,768 UTF-16 code units are shown as an excerpt
+with a prompt to open the full answer on the phone. The stored chat is unchanged.
 Message input uses the host's input UI and an explicit send confirmation.
 
 **Start dialogue** uses the phone app's existing Gemini Live configuration and Hermes job bridge, with the car
@@ -113,6 +124,8 @@ unverified/generic previews stay phone-only. This does not bypass hidden push pr
 their phone notification behavior. If delivery cannot be confirmed, check the phone chat before retrying:
 a timed-out send may already have reached Hermes. Test with an Android Auto head unit or the
 [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu).
+
+Audio chunks over 1 MiB or a queued audio buffer over 4 MiB stop the dialogue with an error.
 
 ### Gemini and assistant entry points
 AllFather declares phone App Actions for **Open app feature** (new chat, new conversation, send a task) and

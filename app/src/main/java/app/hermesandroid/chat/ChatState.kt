@@ -143,6 +143,7 @@ class ChatState(val graph: AppGraph, private val context: Context) {
     val attachments = mutableStateListOf<Attachment>()
     var pendingSend by mutableStateOf<String?>(null)
         private set
+    private var pendingSendLiteral = false
     var busyAction by mutableStateOf(BusyAction.Queue)
     val slashCommands = mutableStateListOf<SlashCommand>()
     var takeoverOffered by mutableStateOf(false)
@@ -283,6 +284,7 @@ class ChatState(val graph: AppGraph, private val context: Context) {
         contextPercent = null
         statusText = null
         pendingSend = null
+        pendingSendLiteral = false
         literalDraft = false
         takeoverOffered = false
         hasOlder = false
@@ -327,7 +329,9 @@ class ChatState(val graph: AppGraph, private val context: Context) {
     private suspend fun afterAttach() {
         pendingSend?.let { text ->
             pendingSend = null
-            submit(text)
+            val literal = pendingSendLiteral
+            pendingSendLiteral = false
+            submit(text, literal = literal)
         }
         loadSlashCatalog()
         loadBusyMode()
@@ -430,18 +434,20 @@ class ChatState(val graph: AppGraph, private val context: Context) {
         }
         if (runtimeId == null) {
             // Type while reconnecting: it goes out once the chat is attached.
+            pendingSendLiteral = literal
             pendingSend = text
             return
         }
         graph.scope.launch {
             val withRefs = uploadAttachments(text) ?: return@launch
-            if (running) busySend(withRefs, action ?: busyAction) else submit(withRefs)
+            if (running) busySend(withRefs, action ?: busyAction, literal) else submit(withRefs, literal = literal)
         }
     }
 
     fun cancelPendingSend() {
-        pendingSend?.let { draft = it; literalDraft = true }
+        pendingSend?.let { draft = it; literalDraft = pendingSendLiteral }
         pendingSend = null
+        pendingSendLiteral = false
     }
 
     /** Steps of phone control taken since the user's own last message (see control/PhoneAgent). */
@@ -461,7 +467,9 @@ class ChatState(val graph: AppGraph, private val context: Context) {
     }
 
     /** `control`: a follow-up of phone control (not the user's words): it keeps the step count; `image`, its capture. */
-    private suspend fun submit(text: String, queued: Boolean = false, control: Boolean = false, image: ByteArray? = null) {
+    private suspend fun submit(
+        text: String, queued: Boolean = false, control: Boolean = false, image: ByteArray? = null, literal: Boolean = false,
+    ) {
         val sid = runtimeId ?: return
         if (!control) controlSteps = 0
         // With phone control on, the user's words go with the rules and the screen; the bubble shows only the words.
@@ -499,6 +507,7 @@ class ChatState(val graph: AppGraph, private val context: Context) {
             running = false
             // The socket died under the send: it goes out again once the chat is attached.
             messages.removeAt(messages.indexOfLast { it.role == Role.User && it.text == text }.takeIf { it >= 0 } ?: return)
+            pendingSendLiteral = literal
             pendingSend = text
         } catch (e: Exception) {
             running = false
@@ -506,11 +515,11 @@ class ChatState(val graph: AppGraph, private val context: Context) {
         }
     }
 
-    private suspend fun busySend(text: String, action: BusyAction) {
+    private suspend fun busySend(text: String, action: BusyAction, literal: Boolean) {
         val sid = runtimeId ?: return
         try {
             when (action) {
-                BusyAction.Queue -> submit(text, queued = true)
+                BusyAction.Queue -> submit(text, queued = true, literal = literal)
                 BusyAction.Steer -> {
                     val r = rpc("session.steer", buildJsonObject { put("session_id", sid); put("text", text) }).obj()
                     if (r?.str("status") == "rejected") addSystem(tr(R.string.chatstate_steer_rejected, agentName), error = true)

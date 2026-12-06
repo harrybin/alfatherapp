@@ -80,7 +80,6 @@ import app.hermesandroid.launcher.parseAssistantIntent
 import app.hermesandroid.launcher.acceptAssistantIntent
 import app.hermesandroid.launcher.confirmAssistantVoiceRequest
 import app.hermesandroid.launcher.requestAssistantVoiceConfirmation
-
 internal fun shouldLockAfterBackground(biometricLock: Boolean, stoppedAt: Long, now: Long): Boolean =
     biometricLock && stoppedAt > 0 && now - stoppedAt > 5 * 60_000
 
@@ -107,7 +106,7 @@ class MainActivity : FragmentActivity() {
                         return@LaunchedEffect
                     }
                     if (graph.liveCall.active && (pending.request == AssistantRequest.Conversation || graph.profile != "default")) {
-                        graph.notify(getString(R.string.car_dialog_busy))
+                        graph.notify(getString(R.string.assistant_voice_busy))
                         return@LaunchedEffect
                     }
                     graph.switchProfile("default")

@@ -7,6 +7,7 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import app.hermesandroid.HermesApp
+import app.hermesandroid.R
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,5 +40,18 @@ class CarTemplatesTest {
         val template = carFullAnswer("Hermes", answer)
         assertEquals(answer, template.message.toString())
         assertEquals(Action.BACK, template.headerAction)
+    }
+
+    @Test fun truncatedAnswerIncludesPhoneNoticeInBothTemplates() {
+        val context = RuntimeEnvironment.getApplication()
+        val reply = CarReply("1", "Excerpt", 1, truncated = true)
+        val notice = context.getString(R.string.car_reply_truncated)
+        val item = carConversationItem(context, "session", "Conversation", listOf(reply),
+            object : ConversationCallback {
+                override fun onMarkAsRead() {}
+                override fun onTextReply(replyText: String) {}
+            })
+        assertEquals("Excerpt\n\n$notice", item.messages.single().body.toString())
+        assertEquals("Excerpt\n\n$notice", carFullAnswer("Hermes", carReplyText(context, reply)).message.toString())
     }
 }
