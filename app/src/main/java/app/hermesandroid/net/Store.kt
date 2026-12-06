@@ -1,5 +1,6 @@
 package app.hermesandroid.net
 
+import android.app.backup.BackupManager
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -24,8 +25,10 @@ data class DashboardInfo(val id: String, val url: String, val username: String, 
  * `encrypted = false` is for JVM tests only: Robolectric has no AndroidKeyStore.
  */
 class Store(context: Context, private val encrypted: Boolean = true) {
-    private val prefs = context.getSharedPreferences("hermes", Context.MODE_PRIVATE)
-    private val settings = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences("hermes", Context.MODE_PRIVATE)
+    private val settings = appContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val backupPrefs = appContext.getSharedPreferences("cloud_backup", Context.MODE_PRIVATE)
 
     init {
         // Single-dashboard installs (≤ 0.4) kept their keys unprefixed: move them under an id.
@@ -37,11 +40,15 @@ class Store(context: Context, private val encrypted: Boolean = true) {
                 putString("active", id)
             }.apply()
         }
+        restoreBackupIfNeeded()
     }
 
     var activeId: String
         get() = prefs.getString("active", null) ?: ""
-        set(v) = prefs.edit().putString("active", v).apply()
+        set(v) {
+            prefs.edit().putString("active", v).apply()
+            refreshBackupIfEnabled()
+        }
 
     private val ids: List<String> get() = prefs.getString("ids", "").orEmpty().split(',').filter { it.isNotEmpty() }
 
@@ -53,6 +60,7 @@ class Store(context: Context, private val encrypted: Boolean = true) {
     fun addDashboard(): String {
         val id = "d" + UUID.randomUUID().toString().take(8)
         prefs.edit().putString("ids", (ids + id).joinToString(",")).putString("active", id).apply()
+        refreshBackupIfEnabled()
         return id
     }
 
@@ -62,11 +70,15 @@ class Store(context: Context, private val encrypted: Boolean = true) {
             putString("ids", (ids - id).joinToString(","))
             if (activeId == id) putString("active", (ids - id).firstOrNull() ?: "")
         }.apply()
+        refreshBackupIfEnabled()
     }
 
     var baseUrl: String
         get() = read(k("url")).orEmpty()
-        set(v) = write(k("url"), v)
+        set(v) {
+            write(k("url"), v)
+            refreshBackupIfEnabled()
+        }
     var username: String
         get() = read(k("user")).orEmpty()
         set(v) = write(k("user"), v)
@@ -104,10 +116,10 @@ class Store(context: Context, private val encrypted: Boolean = true) {
         set(v) = settings.edit().putString("profile:$activeId", v).apply()
     var chatScale: Float
         get() = settings.getFloat("chatScale", 1f)
-        set(v) = settings.edit().putFloat("chatScale", v).apply()
+        set(v) { settings.edit().putFloat("chatScale", v).apply(); refreshBackupIfEnabled() }
     var haptics: Boolean
         get() = settings.getBoolean("haptics", true)
-        set(v) = settings.edit().putBoolean("haptics", v).apply()
+        set(v) { settings.edit().putBoolean("haptics", v).apply(); refreshBackupIfEnabled() }
     /** Settings > Appearance: the user's own portrait (absolute path), empty for the app's bundled art. */
     var portrait: String
         get() = settings.getString("portrait", "") ?: ""
@@ -115,11 +127,11 @@ class Store(context: Context, private val encrypted: Boolean = true) {
     /** Settings > Appearance > Backdrop: what the heroes draw — "art" | "flat" | "picture". */
     var heroMode: String
         get() = settings.getString("heroMode", "art") ?: "art"
-        set(v) = settings.edit().putString("heroMode", v).apply()
+        set(v) { settings.edit().putString("heroMode", v).apply(); refreshBackupIfEnabled() }
     /** Settings > Appearance > Backdrop: the app's theme, by its lowercase name (see ui.theme.Tint). */
     var tint: String
         get() = settings.getString("tint", "graphite") ?: "graphite"
-        set(v) = settings.edit().putString("tint", v).apply()
+        set(v) { settings.edit().putString("tint", v).apply(); refreshBackupIfEnabled() }
     /** Settings > Appearance > Backdrop: the user's own picture (absolute path), empty for the app's art. */
     var heroImage: String
         get() = settings.getString("heroImage", "") ?: ""
@@ -127,27 +139,27 @@ class Store(context: Context, private val encrypted: Boolean = true) {
     /** Voice (Settings > Voice): dictation engine "phone" | "hermes", read-aloud voice "hermes" | "phone", read-aloud speed. */
     var dictation: String
         get() = settings.getString("dictation", "phone") ?: "phone"
-        set(v) = settings.edit().putString("dictation", v).apply()
+        set(v) { settings.edit().putString("dictation", v).apply(); refreshBackupIfEnabled() }
     /** The language dictation listens in and Gemini Live speaks (BCP 47, Settings > Voice); empty = the phone's. */
     var speechLanguage: String
         get() = settings.getString("speechLanguage", "") ?: ""
-        set(v) = settings.edit().putString("speechLanguage", v).apply()
+        set(v) { settings.edit().putString("speechLanguage", v).apply(); refreshBackupIfEnabled() }
     /** [speechLanguage], or the phone's language when it follows the phone. */
     val speechTag: String get() = speechLanguage.ifBlank { java.util.Locale.getDefault().toLanguageTag() }
     /** Holding the power button: a Gemini Live call (true) or the listening panel. */
     var assistLive: Boolean
         get() = settings.getBoolean("assistLive", true)
-        set(v) = settings.edit().putBoolean("assistLive", v).apply()
+        set(v) { settings.edit().putBoolean("assistLive", v).apply(); refreshBackupIfEnabled() }
     var readAloud: String
         get() = settings.getString("readAloud", "hermes") ?: "hermes"
-        set(v) = settings.edit().putString("readAloud", v).apply()
+        set(v) { settings.edit().putString("readAloud", v).apply(); refreshBackupIfEnabled() }
     var readSpeed: Float
         get() = settings.getFloat("readSpeed", 1f)
-        set(v) = settings.edit().putFloat("readSpeed", v).apply()
+        set(v) { settings.edit().putFloat("readSpeed", v).apply(); refreshBackupIfEnabled() }
     /** Gemini Live prebuilt voice (Algenib: low and calm, the user's pick for Hermes' TTS too). */
     var liveVoice: String
         get() = settings.getString("liveVoice", "Algenib") ?: "Algenib"
-        set(v) = settings.edit().putString("liveVoice", v).apply()
+        set(v) { settings.edit().putString("liveVoice", v).apply(); refreshBackupIfEnabled() }
     /** The default profile's display name (its SOUL.md name), per dashboard. */
     var defaultName: String
         get() = settings.getString("defaultName:$activeId", "") ?: ""
@@ -155,7 +167,7 @@ class Store(context: Context, private val encrypted: Boolean = true) {
     /** Save each Gemini Live call as a chat in Hermes. */
     var saveCalls: Boolean
         get() = settings.getBoolean("saveCalls", true)
-        set(v) = settings.edit().putBoolean("saveCalls", v).apply()
+        set(v) { settings.edit().putBoolean("saveCalls", v).apply(); refreshBackupIfEnabled() }
     /** A call from Hermes that rang and wasn't answered yet (JSON), reported missed later. */
     var pendingCall: String
         get() = settings.getString("pendingCall", "") ?: ""
@@ -170,10 +182,21 @@ class Store(context: Context, private val encrypted: Boolean = true) {
         set(v) = settings.edit().putString("activities", v).apply()
     var geminiLive: Boolean
         get() = settings.getBoolean("geminiLive", true)
-        set(v) = settings.edit().putBoolean("geminiLive", v).apply()
+        set(v) { settings.edit().putBoolean("geminiLive", v).apply(); refreshBackupIfEnabled() }
     var biometricLock: Boolean
         get() = settings.getBoolean("biometric", false)
         set(v) = settings.edit().putBoolean("biometric", v).apply()
+
+    /** Android system backup carries only this allowlisted snapshot, never the app's other data. */
+    var cloudBackup: Boolean
+        get() = settings.getBoolean(KEY_CLOUD_BACKUP, false)
+        set(v) {
+            settings.edit()
+                .putBoolean(KEY_CLOUD_BACKUP, v)
+                .putBoolean(KEY_BACKUP_INITIALIZED, true)
+                .apply()
+            refreshBackupSnapshot()
+        }
 
     /** Push relay registration and E2E keys (PushState), encrypted; shared by every dashboard on this phone. */
     var push: String
@@ -183,6 +206,68 @@ class Store(context: Context, private val encrypted: Boolean = true) {
     /** Phone / location / health sharing with this dashboard (share/ShareChannel, JSON), encrypted: it holds the channel keys. */
     fun share(channel: String) = read("share:$activeId:$channel") ?: ""
     fun setShare(channel: String, v: String) = write("share:$activeId:$channel", v)
+
+    private fun refreshBackupIfEnabled() {
+        if (cloudBackup) refreshBackupSnapshot()
+    }
+
+    private fun refreshBackupSnapshot() {
+        val edit = backupPrefs.edit().clear().putBoolean(BACKUP_ENABLED, cloudBackup)
+        if (cloudBackup) {
+            backupUrl(baseUrl)?.let { edit.putString(BACKUP_SERVER_URL, it) }
+            edit.putFloat("chatScale", chatScale)
+            edit.putBoolean("haptics", haptics)
+            edit.putString("heroMode", heroMode.take(32))
+            edit.putString("tint", tint.take(32))
+            edit.putString("dictation", dictation.take(32))
+            edit.putString("speechLanguage", speechLanguage.take(64))
+            edit.putBoolean("assistLive", assistLive)
+            edit.putString("readAloud", readAloud.take(32))
+            edit.putFloat("readSpeed", readSpeed)
+            edit.putString("liveVoice", liveVoice.take(32))
+            edit.putBoolean("saveCalls", saveCalls)
+            edit.putBoolean("geminiLive", geminiLive)
+        }
+        edit.apply()
+        BackupManager(appContext).dataChanged()
+    }
+
+    private fun restoreBackupIfNeeded() {
+        if (settings.getBoolean(KEY_BACKUP_INITIALIZED, false) || !backupPrefs.contains(BACKUP_ENABLED)) return
+        val restoreEnabled = backupPrefs.getBoolean(BACKUP_ENABLED, false)
+        val hasLocalData = settings.all.isNotEmpty() || prefs.contains("ids") || prefs.contains("active")
+        if (restoreEnabled && !hasLocalData) {
+            val edit = settings.edit().putBoolean(KEY_CLOUD_BACKUP, true)
+            BACKUP_KEYS.forEach { key ->
+                when (val value = backupPrefs.all[key]) {
+                    is String -> edit.putString(key, value)
+                    is Boolean -> edit.putBoolean(key, value)
+                    is Float -> edit.putFloat(key, value)
+                }
+            }
+            edit.apply()
+            backupUrl(backupPrefs.getString(BACKUP_SERVER_URL, null))?.let { url ->
+                val id = "d1"
+                prefs.edit().putString("ids", id).putString("active", id).apply()
+                baseUrl = url
+            }
+        }
+        settings.edit().putBoolean(KEY_BACKUP_INITIALIZED, true).apply()
+    }
+
+    private fun backupUrl(value: String?): String? {
+        if (value.isNullOrBlank() || value.length > MAX_BACKUP_URL_LENGTH) return null
+        val url = value.toHttpUrlOrNull() ?: return null
+        return url.newBuilder()
+            .username("")
+            .password("")
+            .query(null)
+            .fragment(null)
+            .build()
+            .toString()
+            .trimEnd('/')
+            .takeIf { it.isNotBlank() }
+    }
 
     private fun read(key: String) = prefs.getString(key, null)?.let { if (encrypted) decrypt(it) else it }
     private fun write(key: String, v: String) = prefs.edit().putString(key, if (encrypted) encrypt(v) else v).apply()
@@ -213,7 +298,18 @@ class Store(context: Context, private val encrypted: Boolean = true) {
         String(c.doFinal(b, 12, b.size - 12))
     }.getOrNull()
 
-    private companion object { const val ALIAS = "hermes-vault" }
+    private companion object {
+        const val ALIAS = "hermes-vault"
+        const val KEY_CLOUD_BACKUP = "cloudBackup"
+        const val KEY_BACKUP_INITIALIZED = "cloudBackupInitialized"
+        const val BACKUP_ENABLED = "enabled"
+        const val BACKUP_SERVER_URL = "serverUrl"
+        const val MAX_BACKUP_URL_LENGTH = 2048
+        val BACKUP_KEYS = setOf(
+            "chatScale", "haptics", "heroMode", "tint", "dictation", "speechLanguage",
+            "assistLive", "readAloud", "readSpeed", "liveVoice", "saveCalls", "geminiLive",
+        )
+    }
 }
 
 /** Keeps the dashboard's rotating session cookies (`hermes_session_at` / `_rt`, any `__Host-` prefix) exactly as received. */

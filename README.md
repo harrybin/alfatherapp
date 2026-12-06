@@ -39,6 +39,7 @@
 | **Voice** | Dictation, read aloud, Gemini Live calls and a wake phrase. |
 | **Assistant** | Hold the power button. Phone control through an accessibility service asks before sending, paying or deleting, and never touches passwords, banking or password-manager apps. |
 | **Notifications** | FCM, end-to-end encrypted: replies, approvals, calls and live progress. Needs your own build with a Firebase project: the release APK has no push ([how](#push-notifications-optional)). |
+| **Backup** | Optional Android/Google backup of selected preferences and the active server address. Android controls when it runs; sign-in credentials, chats and keys are never included. |
 | **Sharing** | Opt-in and end-to-end encrypted: calendar, phone state, location, Health Connect. |
 | **Wear OS** | Ask by voice and hear the answer; tile and complication. |
 | **Android Auto** | Send messages, read genuine Hermes answers, start a voice dialogue and view active background actions. Full answers are available while parked. |

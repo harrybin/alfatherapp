@@ -43,6 +43,8 @@
     <string name="settingsscreen_notifications_off">Desactivadas</string>
     <string name="settingsscreen_biometric">Bloquear con huella</string>
     <string name="settingsscreen_biometric_help">Pide huella o PIN al abrir la app</string>
+    <string name="settingsscreen_cloud_backup">Copia de seguridad en Google</string>
+    <string name="settingsscreen_cloud_backup_help">Requiere copia de Android. Solo ajustes + servidor; sin cuentas, chats ni claves.</string>
     <string name="settingsscreen_server">Servidor</string>
     <string name="settingsscreen_dashboards">Dashboards guardados</string>
     <string name="settingsscreen_dashboards_detail">%1$d · añadir o cambiar</string>
