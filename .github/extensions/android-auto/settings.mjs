@@ -19,8 +19,8 @@ export const commands = {
     back: "keycode back",
     day: "day",
     night: "night",
-    unrestricted: "restrict none",
-    restricted: "restrict all",
+    unrestricted: "speed 0; gear 101; parking_brake true; restrict none",
+    restricted: "parking_brake false; gear 100; speed 10; restrict all",
     microphone: "mic begin",
     videoFocus: "focus video toggle",
     audioFocus: "focus audio toggle",
@@ -61,5 +61,11 @@ normalizedpi = ${config.normalizeDpi}
 inputmode = ${config.input}
 instrumentcluster = ${config.instrumentCluster}
 playbackstatus = ${config.playbackStatus}
+
+[sensors]
+driving_status = true
+speed = true
+gear = true
+parking_brake = true
 `;
 }

@@ -1,4 +1,6 @@
 .tools/
+.playwright/
+.playwright-mcp/
 .gradle/
 .kotlin/
 build/

@@ -140,9 +140,10 @@ is not enabled in Play Console, set `gh variable set PLAY_PUBLISH_WEAR -R harryb
 
 1. `gh secret list -R harrybin/alfatherapp` and `gh variable list -R harrybin/alfatherapp` show the entries above.
 2. **Actions → Release → Run workflow** on `main`. Use `play_status: draft` until the app has passed its first
-   review.
+   review. To release a feature branch to internal testing only, select the branch and `test_only`; the
+   production job is skipped. Both modes reserve versions from the same tag sequence.
 3. `deploy-test` uploads to the internal track and creates a GitHub pre-release with the bundles.
-4. Approve `deploy-production`. The same version codes are promoted to production, and the GitHub release becomes
+4. For a normal `main` run only, approve `deploy-production`. The same version codes are promoted to production, and the GitHub release becomes
    the latest release.
 
 ## Troubleshooting
