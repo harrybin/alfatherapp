@@ -96,8 +96,8 @@ makes Hermes set it up and send you a sign-in link).
 
 ## Developing and contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for build notes and contribution guidance. Run Android builds and
-tests in the repository's Dev Container.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build notes, library gotchas and contribution guidance. Run Android
+builds and tests in the repository's Dev Container.
 
 ### Android Auto simulator controller
 
@@ -132,7 +132,7 @@ Without this the app works, just without notifications.
 3. Run the relay on your Hermes host (Docker, Node 22): see [`relay/`](relay/README.md).
 4. In the app: Settings > Notifications (the relay URL defaults to `http://<dashboard host>:8787`).
 
-### Android Auto
+## Android Auto
 
 ![Android Auto overview with action buttons and blurred session titles](docs/readme/android-auto.png)
 
@@ -140,47 +140,44 @@ Without this the app works, just without notifications.
 
 Open AllFather in Android Auto to browse conversations, send a new message, read or reply by voice, and
 view active chat subagents and voice-dialogue jobs. Each visible question and answer is shown separately from
-other exchanges, newest first, and the host reads only the selected answer. Older exchanges are available through **Older messages**;
-the car host limits the number of entries per page. Open conversations update when replies arrive; when browsing
-older messages, **New answer** returns to the latest page. System notices,
-reasoning-only blocks, tool calls/results, hidden rows and internal worker chats are excluded. **Full answer**
-opens the selected answer in a parked-only template; Android Auto enforces the driving restriction.
-Answers over 32,768 UTF-16 code units are shown as an excerpt with a prompt to open the full answer on the phone.
-The stored chat is unchanged.
+other exchanges, newest first, and the host reads only the selected answer. Older exchanges are available through
+**Older messages**; the car host limits the number of entries per page. Open conversations update when replies
+arrive; when browsing older messages, **New answer** returns to the latest page. System notices, reasoning-only
+blocks, tool calls/results, hidden rows and internal worker chats are excluded. **Full answer** opens the selected
+answer in a parked-only template; Android Auto enforces the driving restriction. Answers over 32,768 UTF-16 code
+units are shown as an excerpt with a prompt to open the full answer on the phone. The stored chat is unchanged.
 Message input uses the host's input UI and an explicit send confirmation.
-On Car App API 8 and newer, home actions use outlined button icons above the conversations section.
-Their fills and glyphs follow the app's selected appearance theme. Supported action buttons use the same
-surface color, and theme changes update the car UI without reconnecting. Page/list backgrounds, standard
-controls and day/night styling remain host-controlled; the host may override requested colors for contrast.
-Section-heading typography and spacing are controlled by the car host. The conversations heading uses thin line
-and diamond characters as a visual separator, not an extra list row. API 7 uses header actions and a separate
-actions section. The background action counts and lists running/waiting sessions, active subagents and dialogue
-jobs already known to the app. A dialogue job represented by an active session is counted only once.
-Conversation actions appear in the header, while the car host retains its read-aloud and reply controls.
-The home header shows when a car dialogue is starting or active and offers an end-dialogue action.
+
+On Car App API 8 and newer, home actions use outlined button icons above the conversations section. Their fills
+and glyphs follow the app's selected appearance theme. Supported action buttons use the same surface color, and
+theme changes update the car UI without reconnecting. Page/list backgrounds, standard controls and day/night
+styling remain host-controlled; the host may override requested colors for contrast. Section-heading typography
+and spacing are controlled by the car host. The conversations heading uses thin line and diamond characters as a
+visual separator, not an extra list row. API 7 uses header actions and a separate actions section.
+
+The background action counts and lists running/waiting sessions, active subagents and dialogue jobs already known
+to the app. A dialogue job represented by an active session is counted only once. Conversation actions appear in
+the header, while the car host retains its read-aloud and reply controls. The home header shows when a car dialogue
+is starting or active and offers an end-dialogue action.
 
 **Start dialogue** uses the phone app's existing Gemini Live configuration and Hermes job bridge, with the car
 microphone and assistant audio rather than phone-call/SCO routing. Media pauses during the dialogue; navigation
 or other transient audio focus interrupts microphone capture and dialogue playback, which resume when focus
-returns. Navigation announcements must be verified on the target head unit; routing/focus behavior varies.
-Microphone permission is requested through Android Auto. Existing phone/watch calls are not taken over, and
-disconnecting the car ends its dialogue. During car speech playback, microphone audio is not forwarded;
-it resumes after playback and a short echo tail. Speaking over an answer does not interrupt it.
-Normal microphone closure ends the dialogue and returns to the overview without a retry screen.
-Dismissing the host's microphone UI immediately stops queued and buffered car speech, even during a reply.
-Phone and watch audio behavior is unchanged.
+returns. During car speech playback, microphone audio is not forwarded; it resumes after playback and a short
+echo tail. Speaking over an answer does not interrupt it. Normal microphone closure ends the dialogue and returns
+to the overview without a retry screen. Dismissing the host's microphone UI immediately stops queued and buffered
+car speech, even during a reply. Phone and watch audio behavior is unchanged.
 
-The phone must be signed in and AllFather unlocked; its app screen does not need to stay open.
-The car session publishes state changes independently of the phone's Compose UI.
-The templated UI requires Car App API 7 or newer and does not
-require push. Google currently permits templated messaging apps only in internal/closed Play testing tracks.
-With push configured, only replies verified against visible chat history become car messaging notifications;
-unverified/generic previews stay phone-only. This does not bypass hidden push previews. Approvals and Pulse retain
-their phone notification behavior. If delivery cannot be confirmed, check the phone chat before retrying:
-a timed-out send may already have reached Hermes. Test with an Android Auto head unit or the
+The phone must be signed in and AllFather unlocked; its app screen does not need to stay open. The car session
+publishes state changes independently of the phone's Compose UI. Microphone permission is requested through
+Android Auto. Existing phone/watch calls are not taken over, and disconnecting the car ends its dialogue.
+External Assistant voice requests require confirmation before starting the microphone, including when forwarded
+to a connected car. Audio chunks over 1 MiB or a queued audio buffer over 4 MiB stop the dialogue with an error.
+
+The templated UI requires Car App API 7 or newer. Google currently permits templated messaging apps only in
+internal or closed Play testing tracks. Car notifications are not included. Test audio focus and routing with an
+Android Auto head unit or the
 [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu).
-
-Audio chunks over 1 MiB or a queued audio buffer over 4 MiB stop the dialogue with an error.
 
 ### Gemini and assistant entry points
 AllFather declares phone App Actions for **Open app feature** (new chat, new conversation, send a task) and
