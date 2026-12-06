@@ -10,6 +10,7 @@ let child;
 let busy = false;
 let lastExit = null;
 let runningSettings = null;
+let requestedRestrictions = null;
 
 async function findDhu() {
     const roots = [process.env.ANDROID_HOME, process.env.ANDROID_SDK_ROOT];
@@ -41,9 +42,9 @@ async function devices() {
 export async function status() {
     const path = await findDhu();
     try {
-        return { dhuFound: !!path, running: !!child, devices: await devices(), lastExit, runningSettings };
+        return { dhuFound: !!path, running: !!child, devices: await devices(), lastExit, runningSettings, requestedRestrictions };
     } catch (error) {
-        return { dhuFound: !!path, running: !!child, devices: [], lastExit, runningSettings, adbError: error.message };
+        return { dhuFound: !!path, running: !!child, devices: [], lastExit, runningSettings, requestedRestrictions, adbError: error.message };
     }
 }
 
@@ -82,12 +83,14 @@ export async function start(input = {}) {
         }
         child = process;
         runningSettings = settings;
+        requestedRestrictions = null;
         lastExit = null;
         process.on("error", (error) => { lastExit = `Simulator error: ${error.message}`; });
         process.on("exit", (code, signal) => {
             if (child === process) {
                 child = undefined;
                 runningSettings = null;
+                requestedRestrictions = null;
             }
             lastExit = `Simulator exited (${signal || `code ${code}`}).`;
             rm(configDir, { recursive: true, force: true }).catch((error) => {
@@ -106,6 +109,10 @@ export async function sendCommand(name) {
     if (typeof name !== "string" || !Object.hasOwn(commands, name)) throw new Error("Unknown simulator command.");
     if (!child || !child.stdin.writable) throw new Error("Start the Desktop Head Unit before sending a debug command.");
     await new Promise((resolve, reject) => child.stdin.write(`${commands[name]}\n`, (error) => error ? reject(error) : resolve()));
+    if (name === "restricted" || name === "unrestricted") {
+        requestedRestrictions = name === "restricted";
+        return { message: `Driving restrictions ${requestedRestrictions ? "ON" : "OFF"} requested. The DHU does not confirm the applied state.` };
+    }
     return { message: "Debug command sent to the Desktop Head Unit." };
 }
 
