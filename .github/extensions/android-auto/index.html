@@ -31,6 +31,8 @@
     .checks label { display: flex; align-items: center; gap: 6px; }
     .debug-group { margin: 14px 0; }
     .debug-group p { margin-bottom: 6px; }
+    .restriction-toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+    .restriction-toggle input { width: 36px; height: 22px; margin: 0; accent-color: var(--true-color-blue, #0969da); }
     #message { min-height: 1.5em; margin-top: 12px; overflow-wrap: anywhere; }
     ol { padding-left: 22px; }
     li { padding: 3px 0; }
@@ -96,9 +98,10 @@
     <div class="debug-group"><p>Appearance</p><div class="buttons">
       <button type="button" data-command="day">Day</button><button type="button" data-command="night">Night</button>
     </div></div>
-    <div class="debug-group"><p>Driving restrictions</p><div class="buttons">
-      <button type="button" data-command="restricted">Simulate driving</button><button type="button" data-command="unrestricted">Clear restrictions</button>
-    </div></div>
+    <div class="debug-group">
+      <label class="restriction-toggle"><input id="restrictions" type="checkbox" role="switch" aria-describedby="restrictions-help"><strong>Driving restrictions</strong><span id="restrictions-state">Unknown</span></label>
+      <p id="restrictions-help" class="muted">ON simulates driving; OFF simulates parking. The displayed state is the last request sent, not a DHU confirmation.</p>
+    </div>
     <div class="debug-group"><p>Focus and voice</p><div class="buttons">
       <button type="button" data-command="videoFocus">Toggle video focus</button><button type="button" data-command="audioFocus">Toggle audio focus</button><button type="button" data-command="microphone">Start microphone</button>
     </div></div>
@@ -118,6 +121,12 @@
   const $ = (id) => document.getElementById(id);
   let busy = false;
   let running = false;
+  let requestedRestrictions = null;
+  function renderRestrictions() {
+    $("restrictions").indeterminate = requestedRestrictions === null;
+    $("restrictions").checked = requestedRestrictions === true;
+    $("restrictions-state").textContent = requestedRestrictions === null ? "Unknown" : requestedRestrictions ? "ON requested" : "OFF requested";
+  }
   async function request(action, input) {
     const response = await fetch(action, { method: action === "status" ? "GET" : "POST", ...(input ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) } : {}) });
     const data = await response.json();
@@ -127,6 +136,8 @@
   async function refresh() {
     const data = await request("status");
     running = data.running;
+    requestedRestrictions = data.requestedRestrictions ?? null;
+    renderRestrictions();
     $("simulator").textContent = data.running ? "Running" : "Stopped";
     $("installed").textContent = data.dhuFound ? "Found" : "Not found";
     $("device").textContent = data.adbError || (data.devices.length ? data.devices.map(d => `${d.serial} (${d.state})`).join(", ") : "No device detected");
@@ -159,6 +170,7 @@
     } catch (error) { $("message").textContent = error.message; }
     finally {
       busy = false;
+      renderRestrictions();
       $("refresh").disabled = false;
       try { await refresh(); } catch (error) {
         $("start").disabled = running;
@@ -171,6 +183,7 @@
   }
   for (const action of ["start", "stop", "refresh"]) $(action).addEventListener("click", () => act(action));
   for (const button of document.querySelectorAll("[data-command]")) button.addEventListener("click", () => act("command", { name: button.dataset.command }));
+  $("restrictions").addEventListener("change", () => act("command", { name: $("restrictions").checked ? "restricted" : "unrestricted" }));
   refresh().catch(error => { $("message").textContent = error.message; });
 </script>
 </body>
