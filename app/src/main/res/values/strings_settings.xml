@@ -43,6 +43,8 @@
     <string name="settingsscreen_notifications_off">Off</string>
     <string name="settingsscreen_biometric">Lock with fingerprint</string>
     <string name="settingsscreen_biometric_help">Asks for fingerprint or PIN when the app opens</string>
+    <string name="settingsscreen_cloud_backup">Back up to Google</string>
+    <string name="settingsscreen_cloud_backup_help">Requires Android backup. Only settings + server; no login, chats or keys.</string>
     <string name="settingsscreen_server">Server</string>
     <string name="settingsscreen_dashboards">Saved dashboards</string>
     <string name="settingsscreen_dashboards_detail">%1$d · add or switch</string>
