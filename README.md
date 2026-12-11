@@ -97,7 +97,8 @@ makes Hermes set it up and send you a sign-in link).
 
 ## Developing and contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for build notes and library gotchas.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build notes, library gotchas and contribution guidance. Run Android
+builds and tests in the repository's Dev Container.
 
 ### Android Auto simulator controller
 
@@ -211,16 +212,6 @@ provider, locale, App Actions preview and Play registration. Google's documented
 charging POI intents, **not messaging**. AllFather implements car deep-link fulfillment and phone-to-car routing,
 but does not claim that Gemini can currently invoke these messaging actions directly in Android Auto.
 Device/provider invocation and head-unit audio still require real-device verification.
-
-For development, the repository's Copilot canvas **Android Auto** can check the USB device and start or stop the
-Desktop Head Unit over ADB. Install the DHU through Android Studio, enable USB debugging and the Android Auto head
-unit server, then ask Copilot to open the canvas. The DHU runs in a separate window. The canvas requires `adb` on
-`PATH` and exactly one authorized device; it leaves the ADB port forward in place when stopped. Android builds and
-tests still run in the repository's Dev Container.
-The canvas provides 480p, 720p, 1080p, and cropped wide-screen presets, display density and input settings,
-optional instrument-cluster and media windows, and live navigation, day/night, driving restriction, focus and
-microphone controls. Display options take effect on the next start. Density affects the simulated display and
-window size, not an independent zoom.
 
 ## Host skills (recommended)
 Copy the folders in [`host/skills/`](host/skills) into `~/.hermes/skills/` on your Hermes host:
