@@ -189,9 +189,13 @@ internal fun buildPushNotification(
             return PendingIntent.getBroadcast(context, 0, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or if (mutable) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE)
         }
-        b.addAction(NotificationCompat.Action.Builder(0, tr(R.string.pushservice_reply), carAction("car_reply", true))
+        val replyAction = NotificationCompat.Action.Builder(0, tr(R.string.pushservice_reply), carAction("car_reply", true))
             .addRemoteInput(RemoteInput.Builder(KEY_REPLY).setLabel(tr(R.string.pushservice_your_reply)).build())
-            .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY).setShowsUserInterface(false).build())
+            .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY).setShowsUserInterface(false)
+            .extend(NotificationCompat.Action.WearableExtender().setHintDisplayActionInline(true))
+            .build()
+        b.addAction(replyAction)
+            .extend(NotificationCompat.WearableExtender().addAction(replyAction))
         b.addAction(NotificationCompat.Action.Builder(0, tr(R.string.pushservice_mark_read), carAction("car_read", false))
             .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ).setShowsUserInterface(false).build())
     }

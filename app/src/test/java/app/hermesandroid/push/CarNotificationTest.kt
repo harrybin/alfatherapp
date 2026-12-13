@@ -41,6 +41,11 @@ class CarNotificationTest {
             val reply = NotificationCompat.getAction(notification, 0)!!
             assertEquals(NotificationCompat.Action.SEMANTIC_ACTION_REPLY, reply.semanticAction)
             assertNotNull(reply.remoteInputs?.single())
+            val watchReply = NotificationCompat.WearableExtender(notification).actions.single()
+            assertEquals(NotificationCompat.Action.SEMANTIC_ACTION_REPLY, watchReply.semanticAction)
+            assertEquals(reply.actionIntent, watchReply.actionIntent)
+            assertEquals(reply.remoteInputs!!.single().resultKey, watchReply.remoteInputs!!.single().resultKey)
+            assertEquals(true, NotificationCompat.Action.WearableExtender(watchReply).getHintDisplayActionInline())
             val read = NotificationCompat.getAction(notification, 1)!!
             assertEquals(NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ, read.semanticAction)
             val updated = buildPushNotification(context, push, "Thanks", verifiedCarBody = "Hello")
@@ -55,6 +60,7 @@ class CarNotificationTest {
             assertEquals(0, notification.flags and android.app.Notification.FLAG_LOCAL_ONLY)
             assertNull(NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification))
             assertEquals(0, NotificationCompat.getActionCount(notification))
+            assertEquals(emptyList<NotificationCompat.Action>(), NotificationCompat.WearableExtender(notification).actions)
         }
 
         @Test fun chatPreviewCanReachWatchBeforeFullTextIsVerifiedForCar() {
