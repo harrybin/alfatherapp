@@ -41,6 +41,7 @@ class CarNotificationTest {
             val reply = NotificationCompat.getAction(notification, 0)!!
             assertEquals(NotificationCompat.Action.SEMANTIC_ACTION_REPLY, reply.semanticAction)
             assertNotNull(reply.remoteInputs?.single())
+            assertEquals(true, NotificationCompat.Action.WearableExtender(reply).getHintDisplayActionInline())
             val read = NotificationCompat.getAction(notification, 1)!!
             assertEquals(NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ, read.semanticAction)
             val updated = buildPushNotification(context, push, "Thanks", verifiedCarBody = "Hello")

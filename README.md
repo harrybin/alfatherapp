@@ -134,7 +134,9 @@ Without this the app works, just without notifications.
 4. In the app: Settings > Notifications (the relay URL defaults to `http://<dashboard host>:8787`).
 
 If your paired Wear OS watch allows AllFather notifications, it can mirror ordinary push previews, including
-the test push. Approval requests and questions requiring input still stay on the phone.
+the test push. Verified chat replies also offer **Reply** on compatible watches: type or dictate a message
+and send it back to the same chat through the phone. AllFather must be signed in and unlocked. The test push
+has no chat to reply to. Approval requests and questions requiring input still stay on the phone.
 
 ## Android Auto
 
