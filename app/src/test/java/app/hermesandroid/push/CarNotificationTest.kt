@@ -48,23 +48,39 @@ class CarNotificationTest {
             assertEquals(listOf("Hello", "Thanks"), messages.map { it.text.toString() })
         }
 
-        @Test fun ordinaryNotificationsDoNotBecomeConversations() {
+        @Test fun sessionlessTestPushCanReachWatchWithoutCarActions() {
             val context = RuntimeEnvironment.getApplication()
             val push = PushContent("response.ready", "AllFather", "Hello", null, null, null, null, null, null, null)
-            assertNull(NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(buildPushNotification(context, push)))
+            val notification = buildPushNotification(context, push)
+            assertEquals(0, notification.flags and android.app.Notification.FLAG_LOCAL_ONLY)
+            assertNull(NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification))
+            assertEquals(0, NotificationCompat.getActionCount(notification))
         }
 
-        @Test fun unverifiedPushTextStaysOnPhoneEvenWithChatRouting() {
+        @Test fun chatPreviewCanReachWatchBeforeFullTextIsVerifiedForCar() {
             val context = RuntimeEnvironment.getApplication()
             val push = PushContent("response.ready", "AllFather", "Ran a command", "session", null, "default",
                 "dashboard", null, null, null)
             val notification = buildPushNotification(context, push)
             assertNull(NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification))
-            assertEquals(android.app.Notification.FLAG_LOCAL_ONLY, notification.flags and android.app.Notification.FLAG_LOCAL_ONLY)
+            assertEquals(0, notification.flags and android.app.Notification.FLAG_LOCAL_ONLY)
+            assertEquals("Ran a command", notification.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString())
+            assertEquals(0, NotificationCompat.getActionCount(notification))
             val verified = buildPushNotification(context, push, verifiedCarBody = "The complete Hermes answer")
             assertEquals(0, verified.flags and android.app.Notification.FLAG_LOCAL_ONLY)
             assertEquals("The complete Hermes answer",
                 NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(verified)!!.messages.single().text.toString())
+        }
+
+        @Test fun attentionAndDecisionPushesRemainLocal() {
+            val context = RuntimeEnvironment.getApplication()
+            val push = PushContent("approval.needed", "AllFather", "Approval", null, null, null, null, null, null, null)
+            val decision = kotlinx.serialization.json.JsonObject(emptyMap())
+            for (event in listOf(push, push.copy(type = "input.needed"), push.copy(type = "call.requested"),
+                push.copy(type = "response.ready", decision = decision))) {
+                val flags = buildPushNotification(context, event).flags
+                assertEquals(android.app.Notification.FLAG_LOCAL_ONLY, flags and android.app.Notification.FLAG_LOCAL_ONLY)
+            }
         }
 
         @Test fun actionsAreDistinctAcrossProfilesAndGateways() {

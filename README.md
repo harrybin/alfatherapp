@@ -133,6 +133,9 @@ Without this the app works, just without notifications.
 3. Run the relay on your Hermes host (Docker, Node 22): see [`relay/`](relay/README.md).
 4. In the app: Settings > Notifications (the relay URL defaults to `http://<dashboard host>:8787`).
 
+If your paired Wear OS watch allows AllFather notifications, it can mirror ordinary push previews, including
+the test push. Approval requests and questions requiring input still stay on the phone.
+
 ## Android Auto
 
 ![Android Auto overview with action buttons and blurred session titles](docs/readme/android-auto.png)
