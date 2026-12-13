@@ -133,12 +133,35 @@ class CarTemplatesTest {
 
     @Test fun conversationActionsAreSeparateFromMessagingControls() {
         val context = RuntimeEnvironment.getApplication()
-        val header = carConversationHeader(context, "Conversation", {})
+        var dialogClicked = false
+        val header = carConversationHeader(context, "Conversation", dialog = { dialogClicked = true })
         assertEquals(Action.BACK, header.startHeaderAction)
         assertEquals(1, header.endHeaderActions.size)
-        val olderHeader = carConversationHeader(context, "Conversation", {}, {})
+        assertEquals(context.getString(R.string.car_dialog_mode), header.endHeaderActions.single().title.toString())
+        assertNotNull(header.endHeaderActions.single().icon)
+        val done = object : OnDoneCallback {
+            override fun onSuccess(response: Bundleable?) {}
+            override fun onFailure(response: Bundleable) { throw AssertionError("Action failed") }
+        }
+        header.endHeaderActions.single().onClickDelegate!!.sendClick(done)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(dialogClicked)
+
+        val activeHeader = carConversationHeader(context, "Conversation", dialog = {}, dialogActive = true)
+        assertEquals(context.getString(R.string.car_end_dialog), activeHeader.endHeaderActions.single().title.toString())
+        val startingHeader = carConversationHeader(context, "Conversation", dialog = {}, dialogStarting = true)
+        assertEquals(context.getString(R.string.car_dialog_starting), startingHeader.endHeaderActions.single().title.toString())
+
+        val olderHeader = carConversationHeader(context, "Conversation", {}, newAnswer = {})
         assertEquals(context.getString(app.hermesandroid.R.string.car_new_answer),
             olderHeader.endHeaderActions[1].title.toString())
+
+        var composeClicked = false
+        val compose = carConversationActionStrip { composeClicked = true }.actions.single()
+        assertNotNull(compose.icon)
+        compose.onClickDelegate!!.sendClick(done)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(composeClicked)
     }
 
     @Test

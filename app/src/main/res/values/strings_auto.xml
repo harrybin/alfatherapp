@@ -4,6 +4,7 @@
     <string name="car_send">Send message</string>
     <string name="car_new_chat">New conversation</string>
     <string name="car_dialog">Start dialogue</string>
+    <string name="car_dialog_mode">Dialogue mode</string>
     <string name="car_end_dialog">End dialogue</string>
     <string name="car_dialog_active">Dialogue active</string>
     <string name="car_dialog_starting">Starting dialogue</string>

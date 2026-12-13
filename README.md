@@ -160,17 +160,18 @@ and spacing are controlled by the car host. The conversations heading uses thin 
 visual separator, not an extra list row. API 7 uses header actions and a separate actions section.
 
 The background action counts and lists running/waiting sessions, active subagents and dialogue jobs already known
-to the app. A dialogue job represented by an active session is counted only once. Conversation actions appear in
-the header, while the car host retains its read-aloud and reply controls. The home header shows when a car dialogue
-is starting or active and offers an end-dialogue action.
+to the app. A dialogue job represented by an active session is counted only once. The conversation header offers
+the dialogue-mode action; composing remains on the action strip, and the car host retains its read-aloud and reply
+controls. The home header shows when a car dialogue is starting or active and offers an end-dialogue action.
 
-**Start dialogue** uses the phone app's existing Gemini Live configuration and Hermes job bridge, with the car
-microphone and assistant audio rather than phone-call/SCO routing. Media pauses during the dialogue; navigation
-or other transient audio focus interrupts microphone capture and dialogue playback, which resume when focus
-returns. During car speech playback, microphone audio is not forwarded; it resumes after playback and a short
-echo tail. Speaking over an answer does not interrupt it. Normal microphone closure ends the dialogue and returns
-to the overview without a retry screen. Dismissing the host's microphone UI immediately stops queued and buffered
-car speech, even during a reply. Phone and watch audio behavior is unchanged.
+The **Dialogue mode** action is also available inside an open conversation and starts the existing car dialogue
+without opening or creating a chat. **Start dialogue** uses the phone app's existing Gemini Live configuration
+and Hermes job bridge, with the car microphone and assistant audio rather than phone-call/SCO routing. Media
+pauses during the dialogue; navigation or other transient audio focus interrupts microphone capture and dialogue
+playback, which resume when focus returns. During car speech playback, microphone audio is not forwarded; it
+resumes after playback and a short echo tail. Speaking over an answer does not interrupt it. Normal microphone
+closure ends the dialogue and returns to the overview without a retry screen. Dismissing the host's microphone UI
+immediately stops queued and buffered car speech, even during a reply. Phone and watch audio behavior is unchanged.
 
 The phone must be signed in and AllFather unlocked; its app screen does not need to stay open. The car session
 publishes state changes independently of the phone's Compose UI. Microphone permission is requested through
