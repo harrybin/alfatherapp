@@ -131,37 +131,38 @@ class CarTemplatesTest {
             legacyActive.header!!.endHeaderActions[1].title.toString())
     }
 
-    @Test fun conversationActionsAreSeparateFromMessagingControls() {
+    @Test fun assembledConversationTemplateKeepsComposeAndDialogueInTheHeader() {
         val context = RuntimeEnvironment.getApplication()
+        var composeClicked = false
         var dialogClicked = false
-        val header = carConversationHeader(context, "Conversation", dialog = { dialogClicked = true })
+        val header = carConversationHeader(context, "Conversation",
+            send = { composeClicked = true }, dialog = { dialogClicked = true })
         assertEquals(Action.BACK, header.startHeaderAction)
-        assertEquals(1, header.endHeaderActions.size)
-        assertEquals(context.getString(R.string.car_dialog_mode), header.endHeaderActions.single().title.toString())
-        assertNotNull(header.endHeaderActions.single().icon)
+        assertEquals(2, header.endHeaderActions.size)
+        assertEquals(context.getString(R.string.car_send), header.endHeaderActions[0].title.toString())
+        assertEquals(context.getString(R.string.car_dialog_mode), header.endHeaderActions[1].title.toString())
+        header.endHeaderActions.forEach { assertNotNull(it.icon) }
+        val answer = carConversationNewAnswerRow(context) {}
+        val template = carConversationTemplate(header, ItemList.Builder().addItem(answer).build())
+        assertEquals(2, template.header!!.endHeaderActions.size)
+        assertEquals(context.getString(R.string.car_new_answer), template.singleList!!.items.single().title.toString())
+        assertTrue(carConversationTemplate(header).isLoading)
+
         val done = object : OnDoneCallback {
             override fun onSuccess(response: Bundleable?) {}
             override fun onFailure(response: Bundleable) { throw AssertionError("Action failed") }
         }
-        header.endHeaderActions.single().onClickDelegate!!.sendClick(done)
+        header.endHeaderActions[0].onClickDelegate!!.sendClick(done)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(composeClicked)
+        header.endHeaderActions[1].onClickDelegate!!.sendClick(done)
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(dialogClicked)
 
-        val activeHeader = carConversationHeader(context, "Conversation", dialog = {}, dialogActive = true)
-        assertEquals(context.getString(R.string.car_end_dialog), activeHeader.endHeaderActions.single().title.toString())
-        val startingHeader = carConversationHeader(context, "Conversation", dialog = {}, dialogStarting = true)
-        assertEquals(context.getString(R.string.car_dialog_starting), startingHeader.endHeaderActions.single().title.toString())
-
-        val olderHeader = carConversationHeader(context, "Conversation", {}, newAnswer = {})
-        assertEquals(context.getString(app.hermesandroid.R.string.car_new_answer),
-            olderHeader.endHeaderActions[1].title.toString())
-
-        var composeClicked = false
-        val compose = carConversationActionStrip { composeClicked = true }.actions.single()
-        assertNotNull(compose.icon)
-        compose.onClickDelegate!!.sendClick(done)
-        shadowOf(Looper.getMainLooper()).idle()
-        assertTrue(composeClicked)
+        val activeHeader = carConversationHeader(context, "Conversation", {}, {}, dialogActive = true)
+        assertEquals(context.getString(R.string.car_end_dialog), activeHeader.endHeaderActions[1].title.toString())
+        val startingHeader = carConversationHeader(context, "Conversation", {}, {}, dialogStarting = true)
+        assertEquals(context.getString(R.string.car_dialog_starting), startingHeader.endHeaderActions[1].title.toString())
     }
 
     @Test

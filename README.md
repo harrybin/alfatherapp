@@ -161,11 +161,14 @@ visual separator, not an extra list row. API 7 uses header actions and a separat
 
 The background action counts and lists running/waiting sessions, active subagents and dialogue jobs already known
 to the app. A dialogue job represented by an active session is counted only once. The conversation header offers
-the dialogue-mode action; composing remains on the action strip, and the car host retains its read-aloud and reply
-controls. The home header shows when a car dialogue is starting or active and offers an end-dialogue action.
+both the compose and dialogue-mode actions; **New answer** remains a list row when browsing older messages, and the
+car host retains its read-aloud and reply controls. The home header shows when a car dialogue is starting or active
+and offers an end-dialogue action.
 
 The **Dialogue mode** action is also available inside an open conversation and starts the existing car dialogue
-without opening or creating a chat. **Start dialogue** uses the phone app's existing Gemini Live configuration
+in that conversation without opening or creating another chat. The host plugin must advertise support for voice
+calls attached to chats. Dialogue jobs use the open chat's session and profile, and the saved call transcript is
+associated with that chat. **Start dialogue** uses the phone app's existing Gemini Live configuration
 and Hermes job bridge, with the car microphone and assistant audio rather than phone-call/SCO routing. Media
 pauses during the dialogue; navigation or other transient audio focus interrupts microphone capture and dialogue
 playback, which resume when focus returns. During car speech playback, microphone audio is not forwarded; it

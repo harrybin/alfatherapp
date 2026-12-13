@@ -14,7 +14,6 @@ import androidx.car.app.messaging.model.CarMessage
 import androidx.car.app.messaging.model.ConversationCallback
 import androidx.car.app.messaging.model.ConversationItem
 import androidx.car.app.model.Action
-import androidx.car.app.model.ActionStrip
 import androidx.car.app.model.CarIcon
 import androidx.car.app.model.CarText
 import androidx.car.app.model.GridItem
@@ -115,8 +114,8 @@ internal fun carFullAnswer(title: String, answer: String): LongMessageTemplate =
 private fun carIcon(context: Context, id: Int) = CarIcon.Builder(IconCompat.createWithResource(context, id)).build()
 
 internal fun carConversationHeader(
-    context: Context, title: String, dialog: () -> Unit,
-    dialogActive: Boolean = false, dialogStarting: Boolean = false, newAnswer: (() -> Unit)? = null,
+    context: Context, title: String, send: () -> Unit, dialog: () -> Unit,
+    dialogActive: Boolean = false, dialogStarting: Boolean = false,
 ): Header {
     val dialogTitle = when {
         dialogActive -> context.getString(R.string.car_end_dialog)
@@ -124,19 +123,20 @@ internal fun carConversationHeader(
         else -> context.getString(R.string.car_dialog_mode)
     }
     return Header.Builder().setTitle(title).setStartHeaderAction(Action.BACK)
+        .addEndHeaderAction(Action.Builder().setTitle(context.getString(R.string.car_send))
+            .setIcon(CarIcon.COMPOSE_MESSAGE).setOnClickListener(send).build())
         .addEndHeaderAction(Action.Builder().setTitle(dialogTitle)
             .setIcon(carIcon(context, R.drawable.ic_car_dialog)).setOnClickListener(dialog).build())
-        .apply {
-            if (newAnswer != null) addEndHeaderAction(Action.Builder().setTitle(context.getString(R.string.car_new_answer))
-                .setOnClickListener(newAnswer).build())
-        }
         .build()
 }
 
-internal fun carConversationActionStrip(send: () -> Unit): ActionStrip =
-    ActionStrip.Builder().addAction(
-        Action.Builder().setIcon(CarIcon.COMPOSE_MESSAGE).setOnClickListener(send).build()
-    ).build()
+internal fun carConversationNewAnswerRow(context: Context, onClick: () -> Unit): Row =
+    Row.Builder().setTitle(context.getString(R.string.car_new_answer)).setOnClickListener(onClick).build()
+
+internal fun carConversationTemplate(header: Header, items: ItemList? = null): ListTemplate =
+    ListTemplate.Builder().setHeader(header).apply {
+        if (items == null) setLoading(true) else setSingleList(items)
+    }.build()
 
 internal fun carHomeTemplate(
     context: Context, apiLevel: Int, sessions: List<Row>, activeCount: Int, dialogActive: Boolean, dialogStarting: Boolean,
@@ -336,20 +336,23 @@ internal class HermesCarScreen(
         val answers = state.history.filter { it.role == CarRole.Assistant }
         val newAnswer = beforeId != null && answers.size > initialAnswers && answers.lastOrNull()?.id != initialLastAnswer
         val header = carConversationHeader(carContext, title,
-            dialog = { if (state.dialogRequested) state.stopDialog() else state.startDialog() },
+            send = { compose(false) },
+            dialog = {
+                if (selectedChat != null && state.allowed && state.selected?.id == selectedChat.id) {
+                    if (state.dialogRequested) state.stopDialog() else state.startDialog(selectedChat)
+                }
+            },
             dialogActive = state.dialogActive,
-            dialogStarting = state.startingDialog,
-            newAnswer = if (newAnswer) ({ screenManager.popTo("conversation") }) else null)
+            dialogStarting = state.startingDialog)
         val items = ItemList.Builder()
-        val actionStrip = carConversationActionStrip { compose(false) }
-        if (state.loading) return ListTemplate.Builder().setHeader(header).setActionStrip(actionStrip)
-            .setLoading(true).build()
+        if (state.loading) return carConversationTemplate(header)
+        if (newAnswer) items.addItem(carConversationNewAnswerRow(carContext) { screenManager.popTo("conversation") })
         val exchanges = carExchanges(state.history)
         if (exchanges.isNotEmpty() || state.hasOlder) {
-            val selected = selectedChat ?: return ListTemplate.Builder().setHeader(header).setActionStrip(actionStrip)
-                .setSingleList(items.build()).build()
-            val limit = carContext.getCarService(ConstraintManager::class.java)
+            val selected = selectedChat ?: return carConversationTemplate(header, items.build())
+            val contentLimit = carContext.getCarService(ConstraintManager::class.java)
                 .getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST).coerceAtLeast(2)
+            val limit = (contentLimit - if (newAnswer) 1 else 0).coerceAtLeast(1)
             val historyPage = carHistoryPage(exchanges, beforeId, limit, state.hasOlder)
             historyPage.exchanges.forEach { exchange ->
                 val answer = exchange.answer
@@ -391,7 +394,7 @@ internal class HermesCarScreen(
         } else {
             items.addItem(Row.Builder().setTitle(text(if (state.running) R.string.car_working else R.string.car_no_reply)).build())
         }
-        return ListTemplate.Builder().setHeader(header).setActionStrip(actionStrip).setSingleList(items.build()).build()
+        return carConversationTemplate(header, items.build())
     }
 
     private fun background(): Template {

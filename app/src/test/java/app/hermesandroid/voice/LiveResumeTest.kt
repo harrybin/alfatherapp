@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.content
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import org.junit.Assert.assertEquals
@@ -25,6 +26,13 @@ class LiveResumeTest {
         assertEquals("models/x", resumed["model"]!!.jsonPrimitive.content)
         assertEquals("h1", resumed["sessionResumption"]!!.jsonObject["handle"]!!.jsonPrimitive.content)
         assertEquals(JsonObject(emptyMap()), LiveProtocol.resuming(base, null)["setup"]!!.jsonObject["sessionResumption"])
+    }
+
+    @Test fun dialogueJobsTargetTheSelectedChatAndProfile() {
+        val prompt = LiveProtocol.chatJobPrompt("runtime-session", "work-profile", "Continue this task")
+        assertEquals("runtime-session", prompt["session_id"]!!.jsonPrimitive.content)
+        assertEquals("work-profile", prompt["profile"]!!.jsonPrimitive.content)
+        assertEquals("Continue this task", prompt["text"]!!.jsonPrimitive.content)
     }
 
     @Test fun whichClosesRetry() {

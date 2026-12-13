@@ -26,6 +26,20 @@ internal data class CarExchange(val question: CarHistoryMessage?, val answer: Ca
     val id get() = answer?.id ?: requireNotNull(question).id
 }
 
+internal fun carDialogueContext(history: List<CarHistoryMessage>): String {
+    val context = history.asReversed().asSequence()
+        .filter { it.role != CarRole.Internal }
+        .take(16)
+        .toList()
+        .asReversed()
+        .joinToString("\n") { message ->
+            "${if (message.role == CarRole.User) "User" else "Assistant"}: ${message.text.take(1600)}"
+        }
+        .takeLast(8000)
+    return context.drop(if (context.firstOrNull()?.isLowSurrogate() == true) 1 else 0)
+        .dropLast(if (context.lastOrNull()?.isHighSurrogate() == true) 1 else 0)
+}
+
 private fun hiddenCarText(row: JsonObject) =
     row.str("display_kind") in setOf("hidden", "thought", "reasoning", "tool")
 
