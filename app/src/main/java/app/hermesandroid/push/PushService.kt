@@ -144,7 +144,7 @@ fun showPush(context: Context, p: PushContent) {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            android.util.Log.w("PushService", "Car reply verification failed; notification remains phone-only")
+            android.util.Log.w("PushService", "Car reply verification failed; keeping the standard notification")
         }
     }
 }
@@ -161,7 +161,8 @@ internal fun buildPushNotification(
     val b = newNotification(context, channel)
         .setContentTitle(p.title).setContentText(p.body).setStyle(NotificationCompat.BigTextStyle().bigText(p.body))
         .setAutoCancel(true).setGroup(p.thread)
-        .setLocalOnly(verifiedCarBody == null || carSession(p) == null)
+        // Let Wear OS mirror ordinary previews; only verified replies get Android Auto's messaging style and actions.
+        .setLocalOnly(channel == CH_ATTENTION || p.decision != null)
         .addExtras(android.os.Bundle().apply { putString(EXTRA_GENERATION, generation) })
         .setContentIntent(PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         .setCategory(if (channel == CH_ATTENTION) NotificationCompat.CATEGORY_REMINDER else NotificationCompat.CATEGORY_MESSAGE)
