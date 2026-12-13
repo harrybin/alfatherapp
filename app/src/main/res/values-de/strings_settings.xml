@@ -43,6 +43,8 @@
     <string name="settingsscreen_notifications_off">Aus</string>
     <string name="settingsscreen_biometric">Mit Fingerabdruck sperren</string>
     <string name="settingsscreen_biometric_help">Beim Öffnen der App wird ein Fingerabdruck oder eine PIN verlangt</string>
+    <string name="settingsscreen_cloud_backup">In Google-Konto sichern</string>
+    <string name="settingsscreen_cloud_backup_help">Android-Backup nötig. Nur Einstellungen + Server; keine Logins, Chats, Schlüssel.</string>
     <string name="settingsscreen_server">Server</string>
     <string name="settingsscreen_dashboards">Gespeicherte Dashboards</string>
     <string name="settingsscreen_dashboards_detail">%1$d · hinzufügen oder wechseln</string>

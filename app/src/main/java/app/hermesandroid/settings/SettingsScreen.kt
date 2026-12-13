@@ -108,6 +108,7 @@ private fun SettingsHome(graph: AppGraph, bottomInset: Dp, onBack: () -> Unit, o
     val host = graph.store.baseUrl.substringAfter("://")
     var sheet by remember { mutableStateOf<SettingsSheet?>(null) }
     var biometric by remember { mutableStateOf(graph.store.biometricLock) }
+    var cloudBackup by remember { mutableStateOf(graph.store.cloudBackup) }
     var confirmSignOut by remember { mutableStateOf(false) }
     if (confirmSignOut) AlertDialog(
         onDismissRequest = { confirmSignOut = false },
@@ -168,6 +169,12 @@ private fun SettingsHome(graph: AppGraph, bottomInset: Dp, onBack: () -> Unit, o
                     detail = if (graph.push.registered) stringResource(R.string.settingsscreen_notifications_on, graph.push.relayUrl.substringAfter("://")) else stringResource(R.string.settingsscreen_notifications_off),
                 ) { open(SettingsPageId.Notifications) }
                 SettingsRow(AF.Fingerprint, stringResource(R.string.settingsscreen_biometric), detail = stringResource(R.string.settingsscreen_biometric_help), checked = biometric, onCheckedChange = { biometric = it; graph.setBiometric(it) })
+                SettingsRow(
+                    AF.Dns, stringResource(R.string.settingsscreen_cloud_backup),
+                    detail = stringResource(R.string.settingsscreen_cloud_backup_help),
+                    checked = cloudBackup,
+                    onCheckedChange = { cloudBackup = it; graph.store.cloudBackup = it },
+                )
                 SettingsRow(AF.Image, stringResource(R.string.settingsscreen_page_appearance), detail = stringResource(R.string.settingsscreen_appearance_detail)) { open(SettingsPageId.Appearance) }
             }
             SettingsGroup(stringResource(R.string.settingsscreen_server), AF.Dns) {
