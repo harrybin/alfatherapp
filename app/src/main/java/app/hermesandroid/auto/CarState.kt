@@ -338,6 +338,7 @@ internal class CarState(private val context: CarContext) {
                     val liveChat = chat?.let { row ->
                         if (graph.hostPlugin.state == app.hermesandroid.settings.HostPlugin.State.Unknown)
                             graph.hostPlugin.refresh()
+                        if (version != generation || ticket != dialogToken || !allowed) return@launch
                         if (!graph.hostPlugin.reports("voice-chat-calls")) {
                             error = context.getString(R.string.car_dialog_chat_unavailable)
                             return@launch
@@ -345,10 +346,12 @@ internal class CarState(private val context: CarContext) {
                         val sessionId = attach(row, version)
                         if (loading || history.isEmpty())
                             historyMutex.withLock { fetchHistory(row, version, older = false) }
-                        check(version == generation && allowed && selected?.id == row.id)
+                        if (version != generation || ticket != dialogToken || !allowed || selected?.id != row.id)
+                            return@launch
                         LiveChatContext(row.id, sessionId, row.title, row.profile ?: graph.profile,
                             carDialogueContext(history.toList()))
                     }
+                    if (version != generation || ticket != dialogToken || !allowed) return@launch
                     if (graph.liveCall.active) { error = context.getString(R.string.car_dialog_busy); return@launch }
                     ownsDialog = true
                     graph.liveCall.start(remote = CarAudio(context, scope,

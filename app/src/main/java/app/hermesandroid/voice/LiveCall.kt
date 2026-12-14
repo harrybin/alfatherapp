@@ -674,6 +674,7 @@ class LiveCall(private val graph: AppGraph, private val context: Context) {
             // An approval from one of this call's jobs comes as a server request, not an event.
             return
         }
+        if (job.status != "working" && job.status != "awaiting approval") return
         val p = e.payload
         when (e.type) {
             "message.delta" -> p.str("text")?.let { jobText[job.sessionId]?.append(it) }
