@@ -84,7 +84,7 @@ Android SDK 37.
 ```bash
 ./gradlew testDebugUnitTest :app:assembleRelease :wear:assembleRelease
 ```
-To run only the unit tests in the container, use `./gradlew testDebugUnitTest`.
+To run only the unit tests, use `./gradlew testDebugUnitTest`.
 APKs land in `app/build/outputs/apk/release/` and `wear/build/outputs/apk/release/`. Release builds are signed
 with your debug key, or with your own key if a `keystore.properties` at the repo root sets `storeFile`,
 `storePassword`, `keyAlias` and `keyPassword` (it's gitignored). Install the phone and watch APKs from the same
@@ -97,8 +97,8 @@ makes Hermes set it up and send you a sign-in link).
 
 ## Developing and contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for build notes, library gotchas and contribution guidance. Run Android
-builds and tests in the repository's Dev Container.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build notes, library gotchas and contribution guidance. The repository's
+Dev Container is optional.
 
 ### Android Auto simulator controller
 
@@ -274,7 +274,7 @@ Dev Container incluido; proporciona JDK 21 y Android SDK 37.
 ```bash
 ./gradlew testDebugUnitTest :app:assembleRelease :wear:assembleRelease
 ```
-Para ejecutar solo las pruebas unitarias en el contenedor, usa `./gradlew testDebugUnitTest`.
+Para ejecutar solo las pruebas unitarias, usa `./gradlew testDebugUnitTest`.
 
 **Notificaciones (opcional):** crea un proyecto de Firebase con el paquete `<yourprefix>.app`, pon
 `google-services.json` en `app/`, recompila y levanta el relay de [`relay/`](relay/README.md) en tu host.

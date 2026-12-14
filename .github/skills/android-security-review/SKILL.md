@@ -60,7 +60,7 @@ Run the review when a change touches any of these:
 
 ## Validation
 
-- Run focused unit or Robolectric tests for changed security logic in the Dev Container (`.github/skills/android-devcontainer/SKILL.md`).
-- For manifest changes, inspect the merged manifest from `./gradlew :app:processDebugMainManifest` in the container.
+- Run focused unit or Robolectric tests for changed security logic in a suitable Android build environment.
+- For manifest changes, inspect the merged manifest from `./gradlew :app:processDebugMainManifest`.
 - Scan the diff for secrets before finishing, for example `git --no-pager diff | Select-String -Pattern 'PRIVATE KEY|AIza|password\s*=|secret\s*='`.
 - Report any check that could not run as blocked.

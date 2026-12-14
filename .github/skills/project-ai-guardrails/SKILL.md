@@ -24,7 +24,7 @@ Use this skill for decisions that affect long-term maintainability, product beha
 - Use coroutines off the main thread; reuse the existing `HermesClient`, WebSocket, and caches instead of adding parallel requests or polling.
 - Put user-facing text in string resources and update `values`, `values-es`, and `values-de` together.
 - Keep phone and Wear behavior consistent when a feature exists in both modules.
-- Add focused JUnit or Robolectric tests for changed logic and run them in the Dev Container (`.github/skills/android-devcontainer/SKILL.md`).
+- Add focused JUnit or Robolectric tests for changed logic and run them in a suitable Android build environment.
 - Update directly affected documentation in the same change.
 
 ## Recording user corrections
@@ -35,5 +35,5 @@ Follow a correction immediately. If the user says not to repeat an approach, rec
 
 - The change follows existing patterns, or the approved deviation is explained.
 - `python scripts/check_strings.py` passes when strings changed.
-- The smallest relevant Gradle tests ran in the Dev Container, or validation is reported as blocked.
+- The smallest relevant Gradle tests ran, or validation is reported as blocked.
 - Documentation and guidance are current; nothing was committed, pushed, or released without a request.

@@ -1,11 +1,12 @@
 # Contributing
 
 AI coding agents and reviewers follow `.github/copilot-instructions.md` and the skills in `.github/skills/`
-(Dev Container builds, project guardrails, and the Android security review checklist).
+(optional Dev Container builds, project guardrails, and the Android security review checklist).
 
 ## Build
 - AGP 9.4 (built-in Kotlin), Kotlin 2.4, compileSdk 37 (OkHttp 5.5 requires it), minSdk 29, JDK 17+.
-- Run all Android Gradle builds, tests, lint, and SDK checks in the included `.devcontainer` (JDK 21, Android SDK 37), not on the host.
+- Android Gradle builds, tests, lint, and SDK checks can run locally with a suitable JDK and Android SDK. The
+  included `.devcontainer` (JDK 21, Android SDK 37) is an optional development environment.
 - `./gradlew testDebugUnitTest :app:assembleRelease :wear:assembleRelease`. `build.ps1` does the same with the SDK
   and Gradle home kept in `.tools/` (gitignored) and copies the APK to `AllFather.apk`.
 - Phone and watch apps share an application ID and must share the signing key. The default is `app.allfather`;
