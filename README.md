@@ -84,7 +84,7 @@ Android SDK 37.
 ```bash
 ./gradlew testDebugUnitTest :app:assembleRelease :wear:assembleRelease
 ```
-To run only the unit tests in the container, use `./gradlew testDebugUnitTest`.
+To run only the unit tests, use `./gradlew testDebugUnitTest`.
 APKs land in `app/build/outputs/apk/release/` and `wear/build/outputs/apk/release/`. Release builds are signed
 with your debug key, or with your own key if a `keystore.properties` at the repo root sets `storeFile`,
 `storePassword`, `keyAlias` and `keyPassword` (it's gitignored). Install the phone and watch APKs from the same
@@ -97,8 +97,8 @@ makes Hermes set it up and send you a sign-in link).
 
 ## Developing and contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for build notes, library gotchas and contribution guidance. Run Android
-builds and tests in the repository's Dev Container.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build notes, library gotchas and contribution guidance. The repository's
+Dev Container is optional.
 
 ### Android Auto simulator controller
 
@@ -162,17 +162,21 @@ and spacing are controlled by the car host. The conversations heading uses thin 
 visual separator, not an extra list row. API 7 uses header actions and a separate actions section.
 
 The background action counts and lists running/waiting sessions, active subagents and dialogue jobs already known
-to the app. A dialogue job represented by an active session is counted only once. Conversation actions appear in
-the header, while the car host retains its read-aloud and reply controls. The home header shows when a car dialogue
-is starting or active and offers an end-dialogue action.
+to the app. A dialogue job represented by an active session is counted only once. The conversation header offers
+both the compose and dialogue-mode actions; **New answer** remains a list row when browsing older messages, and the
+car host retains its read-aloud and reply controls. The home header shows when a car dialogue is starting or active
+and offers an end-dialogue action.
 
-**Start dialogue** uses the phone app's existing Gemini Live configuration and Hermes job bridge, with the car
-microphone and assistant audio rather than phone-call/SCO routing. Media pauses during the dialogue; navigation
-or other transient audio focus interrupts microphone capture and dialogue playback, which resume when focus
-returns. During car speech playback, microphone audio is not forwarded; it resumes after playback and a short
-echo tail. Speaking over an answer does not interrupt it. Normal microphone closure ends the dialogue and returns
-to the overview without a retry screen. Dismissing the host's microphone UI immediately stops queued and buffered
-car speech, even during a reply. Phone and watch audio behavior is unchanged.
+The **Dialogue mode** action is also available inside an open conversation and starts the existing car dialogue
+in that conversation without opening or creating another chat. The host plugin must advertise support for voice
+calls attached to chats. Dialogue jobs use the open chat's session and profile, and the saved call transcript is
+associated with that chat. **Start dialogue** uses the phone app's existing Gemini Live configuration
+and Hermes job bridge, with the car microphone and assistant audio rather than phone-call/SCO routing. Media
+pauses during the dialogue; navigation or other transient audio focus interrupts microphone capture and dialogue
+playback, which resume when focus returns. During car speech playback, microphone audio is not forwarded; it
+resumes after playback and a short echo tail. Speaking over an answer does not interrupt it. Normal microphone
+closure ends the dialogue and returns to the overview without a retry screen. Dismissing the host's microphone UI
+immediately stops queued and buffered car speech, even during a reply. Phone and watch audio behavior is unchanged.
 
 The phone must be signed in and AllFather unlocked; its app screen does not need to stay open. The car session
 publishes state changes independently of the phone's Compose UI. Microphone permission is requested through
@@ -272,7 +276,7 @@ Dev Container incluido; proporciona JDK 21 y Android SDK 37.
 ```bash
 ./gradlew testDebugUnitTest :app:assembleRelease :wear:assembleRelease
 ```
-Para ejecutar solo las pruebas unitarias en el contenedor, usa `./gradlew testDebugUnitTest`.
+Para ejecutar solo las pruebas unitarias, usa `./gradlew testDebugUnitTest`.
 
 **Notificaciones (opcional):** crea un proyecto de Firebase con el paquete `<yourprefix>.app`, pon
 `google-services.json` en `app/`, recompila y levanta el relay de [`relay/`](relay/README.md) en tu host.

@@ -4,9 +4,11 @@
     <string name="car_send">Enviar mensaje</string>
     <string name="car_new_chat">Nueva conversación</string>
     <string name="car_dialog">Iniciar diálogo</string>
+    <string name="car_dialog_mode">Modo de diálogo</string>
     <string name="car_end_dialog">Terminar diálogo</string>
     <string name="car_dialog_active">Diálogo activo</string>
     <string name="car_dialog_starting">Iniciando diálogo</string>
+    <string name="car_dialog_chat_unavailable">Actualiza el complemento del host Hermes para iniciar el diálogo en esta conversación.</string>
     <string name="car_title_with_status">%1$s · %2$s</string>
     <string name="car_dialog_busy">Ya hay una conversación de voz activa en el teléfono o reloj.</string>
     <string name="car_background">Acciones activas en segundo plano</string>

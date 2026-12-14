@@ -4,9 +4,11 @@
     <string name="car_send">Send message</string>
     <string name="car_new_chat">New conversation</string>
     <string name="car_dialog">Start dialogue</string>
+    <string name="car_dialog_mode">Dialogue mode</string>
     <string name="car_end_dialog">End dialogue</string>
     <string name="car_dialog_active">Dialogue active</string>
     <string name="car_dialog_starting">Starting dialogue</string>
+    <string name="car_dialog_chat_unavailable">Update the Hermes host plugin to start dialogue in this conversation.</string>
     <string name="car_title_with_status">%1$s · %2$s</string>
     <string name="car_dialog_busy">A voice conversation is already active on the phone or watch.</string>
     <string name="car_background">Active background actions</string>

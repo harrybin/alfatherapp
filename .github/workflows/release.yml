@@ -98,7 +98,7 @@ jobs:
           chmod 644 upload.jks keystore.properties
           [ -f app/google-services.json ] && chmod 644 app/google-services.json || true
 
-      # Gradle runs only inside the repository Dev Container (see .github/skills/android-devcontainer).
+      # This release job runs Gradle inside the repository Dev Container.
       - name: Signed bundles (Dev Container)
         uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
