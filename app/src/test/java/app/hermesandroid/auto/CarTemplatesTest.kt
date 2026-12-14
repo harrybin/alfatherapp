@@ -145,7 +145,7 @@ class CarTemplatesTest {
         val answer = carConversationNewAnswerRow(context) {}
         val template = carConversationTemplate(header, ItemList.Builder().addItem(answer).build())
         assertEquals(2, template.header!!.endHeaderActions.size)
-        assertEquals(context.getString(R.string.car_new_answer), template.singleList!!.items.single().title.toString())
+        assertEquals(context.getString(R.string.car_new_answer), (template.singleList!!.items.single() as Row).title.toString())
         assertTrue(carConversationTemplate(header).isLoading)
 
         val done = object : OnDoneCallback {
