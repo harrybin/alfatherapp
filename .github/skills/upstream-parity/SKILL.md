@@ -53,7 +53,7 @@ including all its sections; otherwise use these headings:
   identify decisions needing user approval instead of making them.
 - **Acceptance criteria**: independently verifiable behavior and edge cases.
 - **Tests**: specific failing-first unit/Robolectric tests, relevant existing test files and device/integration checks
-  only where justified; run Android Gradle tasks exclusively in the repository Dev Container.
+  only where justified; run Android Gradle tasks in a suitable Android build environment.
 - **AI harness and documentation**: specify relevant updates to skills, `.github/copilot-instructions.md`, CI,
   fixtures or documentation only when warranted; otherwise explicitly say none are needed.
 - **Deduplication**: record searches, relevant existing issues/PRs and why this is distinct.

@@ -4,9 +4,11 @@
     <string name="car_send">Nachricht senden</string>
     <string name="car_new_chat">Neues Gespräch</string>
     <string name="car_dialog">Dialog starten</string>
+    <string name="car_dialog_mode">Dialogmodus</string>
     <string name="car_end_dialog">Dialog beenden</string>
     <string name="car_dialog_active">Dialog aktiv</string>
     <string name="car_dialog_starting">Dialog wird gestartet</string>
+    <string name="car_dialog_chat_unavailable">Aktualisiere das Hermes-Host-Plugin, um den Dialog in diesem Gespräch zu starten.</string>
     <string name="car_title_with_status">%1$s · %2$s</string>
     <string name="car_dialog_busy">Auf dem Telefon oder der Uhr läuft bereits ein Sprachgespräch.</string>
     <string name="car_background">Aktive Hintergrundaktionen</string>

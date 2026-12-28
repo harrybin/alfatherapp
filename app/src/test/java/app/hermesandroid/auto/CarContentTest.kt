@@ -68,6 +68,21 @@ class CarContentTest {
         assertEquals(listOf("First answer", "Second answer", null), pairs.map { it.answer?.text })
     }
 
+    @Test fun dialogueContextUsesOnlyRecentVisibleMessagesAndIsBounded() {
+        val history = listOf(
+            CarHistoryMessage("1", CarRole.User, "Old request", 1),
+            CarHistoryMessage("2", CarRole.Internal, "Private internal context", 2),
+        ) + (3..8).map { CarHistoryMessage("$it", CarRole.User, "a".repeat(1600), it.toLong()) } +
+            CarHistoryMessage("9", CarRole.Assistant, "Recent answer", 9)
+        val context = carDialogueContext(history)
+        assertFalse(context.contains("Private internal context"))
+        assertFalse(context.contains("Old request"))
+        assertTrue(context.contains("Recent answer"))
+        assertTrue(context.length <= 8000)
+        assertFalse(context.firstOrNull()?.isLowSurrogate() == true)
+        assertFalse(context.lastOrNull()?.isHighSurrogate() == true)
+    }
+
     @Test fun hidesSyntheticUserLogsWithoutMislabelingTheirAnswers() {
         val rows = listOf(
             row("""{"id":1,"role":"user","content":"Real question"}"""),

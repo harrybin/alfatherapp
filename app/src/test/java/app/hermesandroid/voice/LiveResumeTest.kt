@@ -27,6 +27,13 @@ class LiveResumeTest {
         assertEquals(JsonObject(emptyMap()), LiveProtocol.resuming(base, null)["setup"]!!.jsonObject["sessionResumption"])
     }
 
+    @Test fun dialogueJobsTargetTheSelectedChatAndProfile() {
+        val prompt = LiveProtocol.chatJobPrompt("runtime-session", "work-profile", "Continue this task")
+        assertEquals("runtime-session", prompt["session_id"]!!.jsonPrimitive.content)
+        assertEquals("work-profile", prompt["profile"]!!.jsonPrimitive.content)
+        assertEquals("Continue this task", prompt["text"]!!.jsonPrimitive.content)
+    }
+
     @Test fun whichClosesRetry() {
         assertTrue(LiveProtocol.resumptionLost("Session not found or expired"))
         assertTrue(LiveProtocol.permanent(1008, "policy"))

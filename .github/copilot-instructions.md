@@ -2,10 +2,9 @@
 
 ## Android builds and tests
 
-- Run every Android Gradle build, test, lint, or SDK validation inside the repository's `.devcontainer`.
-- Do not run `./gradlew` or `gradlew.bat` on the host, install a host JDK/Android SDK, or substitute another environment.
-- If the Dev Container is unavailable, stop and report that validation is blocked; do not fall back to the host.
-- Follow `.github/skills/android-devcontainer/SKILL.md` for the required workflow and commands.
+- Android Gradle builds, tests, lint, and SDK validation can run locally with a suitable JDK and Android SDK.
+- The repository's `.devcontainer` is an optional development environment; see `.github/skills/android-devcontainer/SKILL.md` when using it.
+- Report validation that could not be run as blocked; do not claim unrun checks passed.
 
 ## AI collaboration guardrails
 

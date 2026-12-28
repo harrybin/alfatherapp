@@ -17,6 +17,7 @@ import app.hermesandroid.net.str
 import app.hermesandroid.sessions.SessionRow
 import app.hermesandroid.sessions.ChatsState
 import app.hermesandroid.chat.Subagent
+import app.hermesandroid.voice.LiveChatContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineScope
@@ -307,8 +308,9 @@ internal class CarState(private val context: CarContext) {
         }
     }
 
-    fun startDialog() {
+    fun startDialog(chat: SessionRow? = null) {
         if (!allowed || startingDialog || dialogActive) return
+        if (chat != null && selected?.id != chat.id) return
         ownsDialog = false
         if (graph.liveCall.active) { error = context.getString(R.string.car_dialog_busy); return }
         val version = generation
@@ -333,6 +335,23 @@ internal class CarState(private val context: CarContext) {
                         error = if (!graph.live.enabled) context.getString(R.string.hermesapp_live_off) else graph.live.statusText()
                         return@launch
                     }
+                    val liveChat = chat?.let { row ->
+                        if (graph.hostPlugin.state == app.hermesandroid.settings.HostPlugin.State.Unknown)
+                            graph.hostPlugin.refresh()
+                        if (version != generation || ticket != dialogToken || !allowed) return@launch
+                        if (!graph.hostPlugin.reports("voice-chat-calls")) {
+                            error = context.getString(R.string.car_dialog_chat_unavailable)
+                            return@launch
+                        }
+                        val sessionId = attach(row, version)
+                        if (loading || history.isEmpty())
+                            historyMutex.withLock { fetchHistory(row, version, older = false) }
+                        if (version != generation || ticket != dialogToken || !allowed || selected?.id != row.id)
+                            return@launch
+                        LiveChatContext(row.id, sessionId, row.title, row.profile ?: graph.profile,
+                            carDialogueContext(history.toList()))
+                    }
+                    if (version != generation || ticket != dialogToken || !allowed) return@launch
                     if (graph.liveCall.active) { error = context.getString(R.string.car_dialog_busy); return@launch }
                     ownsDialog = true
                     graph.liveCall.start(remote = CarAudio(context, scope,
@@ -344,7 +363,7 @@ internal class CarState(private val context: CarContext) {
                         },
                         onEnded = {
                             if (ticket == dialogToken && ownsDialog) stopDialog()
-                        }))
+                        }), chatContext = liveChat)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
